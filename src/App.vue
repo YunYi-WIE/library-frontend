@@ -1,28 +1,69 @@
 <template>
   <div id="app">
-    <img alt="Vue logo" src="./assets/logo.png">
-    <HelloWorld msg="Welcome to Your Vue.js App"/>
+    <router-view />
   </div>
 </template>
 
 <script>
-import HelloWorld from './components/HelloWorld.vue'
-
 export default {
   name: 'App',
-  components: {
-    HelloWorld
+  mounted() {
+    // 应用启动时强制检查登录状态
+    this.checkAuthentication()
+  },
+  methods: {
+    checkAuthentication() {
+      const token = localStorage.getItem('token')
+      const currentPath = this.$route.path
+      
+      console.log('App检查登录状态:', {
+        token: !!token,
+        currentPath: currentPath,
+        isLoginPage: currentPath === '/login'
+      })
+      
+      // 如果未登录且当前不是登录页，强制跳转到登录页
+      if (!token) {
+        if (currentPath !== '/login') {
+          console.log('未登录，强制跳转到登录页')
+          this.$router.push('/login')
+        }
+        return
+      }
+      
+      // 如果已登录且当前是登录页，跳转到首页
+      if (token && currentPath === '/login') {
+        console.log('已登录，从登录页重定向到首页')
+        this.$router.push('/')
+        return
+      }
+    }
+  },
+  watch: {
+    '$route'() {
+      this.checkAuthentication()
+    }
   }
 }
 </script>
 
 <style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'SimHei', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
+}
+
+body {
+  background-color: #f5f7fa;
+  margin: 0;
+  padding: 0;
 }
 </style>

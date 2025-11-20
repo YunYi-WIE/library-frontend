@@ -1,0 +1,361 @@
+<template>
+  <div class="login-container">
+    <div class="login-form">
+      <el-card class="login-card">
+        <div slot="header" class="login-header">
+          <h2>图书馆管理系统</h2>
+          <p>请登录您的账户</p>
+        </div>
+        
+        <el-form 
+          ref="loginForm" 
+          :model="loginForm" 
+          :rules="loginRules" 
+          size="large"
+          @submit.native.prevent="handleLogin"
+        >
+          <el-form-item prop="username">
+            <el-input
+              v-model="loginForm.username"
+              placeholder="请输入用户名"
+              prefix-icon="el-icon-user"
+              clearable
+            />
+          </el-form-item>
+          
+          <el-form-item prop="password">
+            <el-input
+              v-model="loginForm.password"
+              type="password"
+              placeholder="请输入密码"
+              prefix-icon="el-icon-lock"
+              clearable
+              show-password
+            />
+          </el-form-item>
+          
+          <el-form-item>
+            <el-button 
+              type="primary" 
+              style="width: 100%" 
+              size="large"
+              :loading="loading"
+              @click="handleLogin"
+            >
+              {{ loading ? '登录中...' : '登录' }}
+            </el-button>
+          </el-form-item>
+        </el-form>
+        
+        <div class="login-footer">
+          <el-button type="text" @click="showRegister = true">
+            还没有账户？立即注册
+          </el-button>
+        </div>
+      </el-card>
+    </div>
+
+    <!-- 注册对话框 -->
+    <el-dialog
+      title="用户注册"
+      :visible.sync="showRegister"
+      width="400px"
+      :before-close="handleCloseRegister"
+    >
+      <el-form 
+        ref="registerForm" 
+        :model="registerForm" 
+        :rules="registerRules"
+        size="large"
+      >
+        <el-form-item prop="username">
+          <el-input
+            v-model="registerForm.username"
+            placeholder="请输入用户名"
+            prefix-icon="el-icon-user"
+            clearable
+          />
+        </el-form-item>
+        
+        <el-form-item prop="password">
+          <el-input
+            v-model="registerForm.password"
+            type="password"
+            placeholder="请输入密码"
+            prefix-icon="el-icon-lock"
+            clearable
+            show-password
+          />
+        </el-form-item>
+        
+        <el-form-item prop="confirmPassword">
+          <el-input
+            v-model="registerForm.confirmPassword"
+            type="password"
+            placeholder="请确认密码"
+            prefix-icon="el-icon-lock"
+            clearable
+            show-password
+          />
+        </el-form-item>
+        
+        <el-form-item prop="realName">
+          <el-input
+            v-model="registerForm.realName"
+            placeholder="请输入真实姓名"
+            prefix-icon="el-icon-edit"
+            clearable
+          />
+        </el-form-item>
+        
+        <el-form-item prop="phone">
+          <el-input
+            v-model="registerForm.phone"
+            placeholder="请输入手机号"
+            prefix-icon="el-icon-phone"
+            clearable
+          />
+        </el-form-item>
+        
+        <el-form-item prop="email">
+          <el-input
+            v-model="registerForm.email"
+            placeholder="请输入邮箱"
+            prefix-icon="el-icon-message"
+            clearable
+          />
+        </el-form-item>
+      </el-form>
+      
+      <div slot="footer">
+        <el-button @click="handleCloseRegister">取消</el-button>
+        <el-button type="primary" @click="handleRegister" :loading="registerLoading">
+          {{ registerLoading ? '注册中...' : '注册' }}
+        </el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import { login, register } from '@/api/user'
+
+export default {
+  name: 'Login',
+  data() {
+    const validatePassword = (rule, value, callback) => {
+      if (value !== this.registerForm.password) {
+        callback(new Error('两次输入密码不一致'))
+      } else {
+        callback()
+      }
+    }
+    
+    return {
+      loading: false,
+      showRegister: false,
+      registerLoading: false,
+      loginForm: {
+        username: '',
+        password: ''
+      },
+      registerForm: {
+        username: '',
+        password: '',
+        confirmPassword: '',
+        realName: '',
+        phone: '',
+        email: ''
+      },
+      loginRules: {
+        username: [
+          { required: true, message: '请输入用户名', trigger: 'blur' },
+          { min: 3, max: 20, message: '用户名长度在 3 到 20 个字符', trigger: 'blur' }
+        ],
+        password: [
+          { required: true, message: '请输入密码', trigger: 'blur' },
+          { min: 6, max: 20, message: '密码长度在 6 到 20 个字符', trigger: 'blur' }
+        ]
+      },
+      registerRules: {
+        username: [
+          { required: true, message: '请输入用户名', trigger: 'blur' },
+          { min: 3, max: 20, message: '用户名长度在 3 到 20 个字符', trigger: 'blur' }
+        ],
+        password: [
+          { required: true, message: '请输入密码', trigger: 'blur' },
+          { min: 6, max: 20, message: '密码长度在 6 到 20 个字符', trigger: 'blur' }
+        ],
+        confirmPassword: [
+          { required: true, message: '请确认密码', trigger: 'blur' },
+          { validator: validatePassword, trigger: 'blur' }
+        ],
+        realName: [
+          { required: true, message: '请输入真实姓名', trigger: 'blur' }
+        ],
+        phone: [
+          { required: true, message: '请输入手机号', trigger: 'blur' },
+          { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+        ],
+        email: [
+          { required: true, message: '请输入邮箱', trigger: 'blur' },
+          { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' }
+        ]
+      }
+    }
+  },
+  
+  mounted() {
+    this.checkLoginStatus()
+  },
+  
+  methods: {
+    checkLoginStatus() {
+      const token = localStorage.getItem('token')
+      if (token) {
+        this.$router.push('/')
+      }
+    },
+    
+    async handleLogin() {
+  try {
+    const valid = await this.$refs.loginForm.validate()
+    if (!valid) return
+    
+    this.loading = true
+    
+    console.log('开始登录请求...')
+    const response = await login(this.loginForm)
+    console.log('登录响应:', response)
+    
+    // 检查响应结构 - 修复这里的逻辑
+    if (response && response.code === 200) {
+      const userData = response.data // 直接使用 response.data
+      console.log('登录成功数据:', userData)
+      
+      // 保存token和用户信息
+      if (userData.token) {
+        localStorage.setItem('token', userData.token)
+        console.log('Token已保存:', userData.token)
+      }
+      
+      if (userData.user) {
+        localStorage.setItem('userInfo', JSON.stringify(userData.user))
+        console.log('用户信息已保存:', userData.user)
+      }
+      
+      this.$message.success('登录成功！')
+      
+      // 跳转到首页或重定向页面
+      const redirect = this.$route.query.redirect || '/'
+      console.log('跳转到:', redirect)
+      this.$router.push(redirect)
+    } else {
+      console.error('登录失败，响应码:', response?.code)
+      this.$message.error(response?.message || '登录失败')
+    }
+  } catch (error) {
+    console.error('登录异常:', error)
+    this.$message.error('登录失败，请检查网络连接')
+  } finally {
+    this.loading = false
+  }
+},
+    
+    async handleRegister() {
+      try {
+        const valid = await this.$refs.registerForm.validate()
+        if (!valid) return
+        
+        this.registerLoading = true
+        
+        // 注册后自动登录
+        const response = await register(this.registerForm)
+        
+        if (response.data && response.data.code === 200) {
+          const userData = response.data.data
+          
+          localStorage.setItem('token', userData.token)
+          localStorage.setItem('userInfo', JSON.stringify(userData.user))
+          
+          this.$message.success('注册并登录成功！')
+          this.showRegister = false
+          this.resetRegisterForm()
+          
+          const redirect = this.$route.query.redirect || '/'
+          this.$router.push(redirect)
+        } else {
+          this.$message.error(response.data?.message || '注册失败')
+        }
+      } catch (error) {
+        console.error('注册失败:', error)
+        this.$message.error('注册失败')
+      } finally {
+        this.registerLoading = false
+      }
+    },
+    
+    handleCloseRegister() {
+      this.showRegister = false
+      this.resetRegisterForm()
+    },
+    
+    resetRegisterForm() {
+      this.$refs.registerForm?.resetFields()
+    }
+  }
+}
+</script>
+
+<style scoped>
+.login-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-card {
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.login-header h2 {
+  color: #303133;
+  margin-bottom: 10px;
+  font-size: 24px;
+}
+
+.login-header p {
+  color: #909399;
+  margin: 0;
+}
+
+.login-footer {
+  text-align: center;
+  margin-top: 20px;
+  border-top: 1px solid #ebeef5;
+  padding-top: 20px;
+}
+
+::v-deep .el-dialog__header {
+  border-bottom: 1px solid #ebeef5;
+  padding-bottom: 15px;
+}
+
+::v-deep .el-dialog__body {
+  padding: 20px;
+}
+</style>
