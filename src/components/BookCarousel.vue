@@ -1,7 +1,14 @@
 <template>
   <div class="book-carousel">
-    <el-carousel :interval="4000" type="card" height="200px">
-      <el-carousel-item v-for="book in books" :key="book.id">
+    <el-carousel
+      :interval="4000"
+      type="card"
+      height="200px"
+    >
+      <el-carousel-item
+        v-for="book in books"
+        :key="book.id"
+      >
         <div class="carousel-item">
           <h3>{{ book.title }}</h3>
           <p>{{ book.author }}</p>

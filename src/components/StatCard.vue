@@ -1,13 +1,23 @@
 <!-- src/components/StatCard.vue -->
 <template>
-  <el-card class="stat-card" :style="{ borderLeft: `4px solid ${color}` }">
+  <el-card
+    class="stat-card"
+    :style="{ borderLeft: `4px solid ${color}` }"
+  >
     <div class="stat-content">
-      <div class="stat-icon" :style="{ color }">
-        <i :class="icon"></i>
+      <div
+        class="stat-icon"
+        :style="{ color }"
+      >
+        <i :class="icon" />
       </div>
       <div class="stat-info">
-        <div class="stat-value">{{ value }}</div>
-        <div class="stat-title">{{ title }}</div>
+        <div class="stat-value">
+          {{ value }}
+        </div>
+        <div class="stat-title">
+          {{ title }}
+        </div>
       </div>
     </div>
   </el-card>

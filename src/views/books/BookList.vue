@@ -2,7 +2,10 @@
   <div class="book-list-container">
     <!-- 搜索区域 -->
     <el-card class="search-card">
-      <el-form :model="searchForm" inline>
+      <el-form
+        :model="searchForm"
+        inline
+      >
         <el-form-item label="关键词">
           <el-input
             v-model="searchForm.keyword"
@@ -12,8 +15,15 @@
           />
         </el-form-item>
         <el-form-item label="分类">
-          <el-select v-model="searchForm.category" placeholder="请选择分类" clearable>
-            <el-option label="全部" value="" />
+          <el-select
+            v-model="searchForm.category"
+            placeholder="请选择分类"
+            clearable
+          >
+            <el-option
+              label="全部"
+              value=""
+            />
             <el-option 
               v-for="category in categoryList" 
               :key="category.id"
@@ -23,10 +33,17 @@
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="handleSearch" icon="el-icon-search">
+          <el-button
+            type="primary"
+            icon="el-icon-search"
+            @click="handleSearch"
+          >
             搜索
           </el-button>
-          <el-button @click="handleReset" icon="el-icon-refresh">
+          <el-button
+            icon="el-icon-refresh"
+            @click="handleReset"
+          >
             重置
           </el-button>
         </el-form-item>
@@ -35,7 +52,10 @@
 
     <!-- 图书列表 -->
     <el-card class="book-list-card">
-      <div slot="header" class="clearfix">
+      <div
+        slot="header"
+        class="clearfix"
+      >
         <span>图书列表</span>
         <el-button
           v-if="hasAdminPermission"
@@ -54,25 +74,61 @@
         border
         style="width: 100%"
       >
-        <el-table-column prop="id" label="ID" width="60" />
-        <el-table-column prop="title" label="书名" min-width="200" />
-        <el-table-column prop="author" label="作者" width="120" />
-        <el-table-column prop="category" label="分类" width="120" />
-        <el-table-column prop="publisher" label="出版社" width="150" />
-        <el-table-column prop="price" label="价格" width="100">
+        <el-table-column
+          prop="id"
+          label="ID"
+          width="60"
+        />
+        <el-table-column
+          prop="title"
+          label="书名"
+          min-width="200"
+        />
+        <el-table-column
+          prop="author"
+          label="作者"
+          width="120"
+        />
+        <el-table-column
+          prop="category"
+          label="分类"
+          width="120"
+        />
+        <el-table-column
+          prop="publisher"
+          label="出版社"
+          width="150"
+        />
+        <el-table-column
+          prop="price"
+          label="价格"
+          width="100"
+        >
           <template #default="scope">
             ¥{{ scope.row.price?.toFixed(2) || '0.00' }}
           </template>
         </el-table-column>
-        <el-table-column prop="stock" label="库存" width="100" />
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column
+          prop="stock"
+          label="库存"
+          width="100"
+        />
+        <el-table-column
+          prop="status"
+          label="状态"
+          width="100"
+        >
           <template #default="scope">
             <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'">
               {{ scope.row.status === 1 ? '可借阅' : '不可借阅' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column
+          label="操作"
+          width="200"
+          fixed="right"
+        >
           <template #default="scope">
             <el-button
               type="primary"
@@ -80,22 +136,23 @@
               @click="$router.push(`/books/${scope.row.id}`)"
             >
               详情
-            <!-- 编辑和删除按钮 - 仅管理员可见 -->
-            <el-button
-              v-if="hasAdminPermission"
-              type="warning"
-              size="mini"
-              @click="$router.push(`/books/edit/${scope.row.id}`)"
-            >
-              编辑
-            </el-button>
-            <el-button
-              v-if="hasAdminPermission"
-              type="danger"
-              size="mini"
-              @click="handleDelete(scope.row)"
-            >
-              删除
+              <!-- 编辑和删除按钮 - 仅管理员可见 -->
+              <el-button
+                v-if="hasAdminPermission"
+                type="warning"
+                size="mini"
+                @click="$router.push(`/books/edit/${scope.row.id}`)"
+              >
+                编辑
+              </el-button>
+              <el-button
+                v-if="hasAdminPermission"
+                type="danger"
+                size="mini"
+                @click="handleDelete(scope.row)"
+              >
+                删除
+              </el-button>
             </el-button>
           </template>
         </el-table-column>

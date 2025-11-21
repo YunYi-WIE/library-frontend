@@ -2,22 +2,25 @@
   <div class="book-list-container">
     <el-card>
       <!-- 搜索区域 -->
-      <div slot="header" class="search-header">
+      <div
+        slot="header"
+        class="search-header"
+      >
         <span>图书列表</span>
         <div class="header-actions">
           <el-button 
+            v-if="hasAdminPermission" 
             type="primary" 
-            icon="el-icon-plus" 
+            icon="el-icon-plus"
             @click="handleAddBook"
-            v-if="hasAdminPermission"
           >
             添加图书
           </el-button>
           <el-button 
             type="success" 
             icon="el-icon-refresh" 
-            @click="refreshBooks"
             :loading="loading"
+            @click="refreshBooks"
           >
             刷新
           </el-button>
@@ -25,8 +28,16 @@
       </div>
 
       <!-- 搜索表单 -->
-      <el-form :model="searchForm" ref="searchForm" inline class="search-form">
-        <el-form-item label="关键词" prop="keyword">
+      <el-form
+        ref="searchForm"
+        :model="searchForm"
+        inline
+        class="search-form"
+      >
+        <el-form-item
+          label="关键词"
+          prop="keyword"
+        >
           <el-input
             v-model="searchForm.keyword"
             placeholder="请输入书名、作者、ISBN或出版社"
@@ -36,14 +47,20 @@
           />
         </el-form-item>
         
-        <el-form-item label="分类" prop="categoryId">
+        <el-form-item
+          label="分类"
+          prop="categoryId"
+        >
           <el-select
             v-model="searchForm.categoryId"
             placeholder="请选择分类"
             clearable
             style="width: 150px"
           >
-            <el-option label="全部" value="" />
+            <el-option
+              label="全部"
+              value=""
+            />
             <el-option
               v-for="category in categories"
               :key="category.id"
@@ -53,16 +70,28 @@
           </el-select>
         </el-form-item>
         
-        <el-form-item label="状态" prop="status">
+        <el-form-item
+          label="状态"
+          prop="status"
+        >
           <el-select
             v-model="searchForm.status"
             placeholder="请选择状态"
             clearable
             style="width: 120px"
           >
-            <el-option label="全部" value="" />
-            <el-option label="可借阅" :value="1" />
-            <el-option label="不可借阅" :value="0" />
+            <el-option
+              label="全部"
+              value=""
+            />
+            <el-option
+              label="可借阅"
+              :value="1"
+            />
+            <el-option
+              label="不可借阅"
+              :value="0"
+            />
           </el-select>
         </el-form-item>
         
@@ -70,14 +99,14 @@
           <el-button 
             type="primary" 
             icon="el-icon-search" 
-            @click="handleSearch"
             :loading="loading"
+            @click="handleSearch"
           >
             搜索
           </el-button>
           <el-button 
-            @click="handleReset"
             :disabled="loading"
+            @click="handleReset"
           >
             重置
           </el-button>
@@ -87,15 +116,19 @@
       <!-- 图书列表 -->
       <div class="book-list-content">
         <el-table
-          :data="bookList"
           v-loading="loading"
+          :data="bookList"
           border
           stripe
           empty-text="暂无数据"
           class="book-table"
         >
           <!-- 封面列 -->
-          <el-table-column label="封面" width="80" align="center">
+          <el-table-column
+            label="封面"
+            width="80"
+            align="center"
+          >
             <template slot-scope="scope">
               <el-image
                 :src="scope.row.cover"
@@ -104,18 +137,26 @@
                 fit="cover"
                 class="book-cover"
               >
-                <div slot="error" class="image-slot">
-                  <i class="el-icon-picture-outline"></i>
+                <div
+                  slot="error"
+                  class="image-slot"
+                >
+                  <i class="el-icon-picture-outline" />
                 </div>
               </el-image>
             </template>
           </el-table-column>
 
           <!-- 图书信息列 -->
-          <el-table-column label="图书信息" min-width="250">
+          <el-table-column
+            label="图书信息"
+            min-width="250"
+          >
             <template slot-scope="scope">
               <div class="book-info">
-                <div class="book-title">{{ scope.row.title }}</div>
+                <div class="book-title">
+                  {{ scope.row.title }}
+                </div>
                 <div class="book-meta">
                   <span class="author">作者：{{ scope.row.author }}</span>
                   <span class="isbn">ISBN：{{ scope.row.isbn }}</span>
@@ -125,27 +166,47 @@
           </el-table-column>
 
           <!-- 分类列 -->
-          <el-table-column prop="categoryName" label="分类" width="120" />
+          <el-table-column
+            prop="categoryName"
+            label="分类"
+            width="120"
+          />
 
           <!-- 出版社列 -->
-          <el-table-column prop="publisher" label="出版社" width="150" show-overflow-tooltip />
+          <el-table-column
+            prop="publisher"
+            label="出版社"
+            width="150"
+            show-overflow-tooltip
+          />
 
           <!-- 出版日期列 -->
-          <el-table-column label="出版日期" width="120">
+          <el-table-column
+            label="出版日期"
+            width="120"
+          >
             <template slot-scope="scope">
               {{ formatDate(scope.row.publishDate) }}
             </template>
           </el-table-column>
 
           <!-- 价格列 -->
-          <el-table-column label="价格" width="100" align="right">
+          <el-table-column
+            label="价格"
+            width="100"
+            align="right"
+          >
             <template slot-scope="scope">
               ¥{{ (scope.row.price || 0).toFixed(2) }}
             </template>
           </el-table-column>
 
           <!-- 库存列 -->
-          <el-table-column label="库存" width="80" align="center">
+          <el-table-column
+            label="库存"
+            width="80"
+            align="center"
+          >
             <template slot-scope="scope">
               <span :class="getStockClass(scope.row.stock)">
                 {{ scope.row.stock }}
@@ -154,7 +215,11 @@
           </el-table-column>
 
           <!-- 状态列 -->
-          <el-table-column label="状态" width="100" align="center">
+          <el-table-column
+            label="状态"
+            width="100"
+            align="center"
+          >
             <template slot-scope="scope">
               <el-tag
                 :type="getStatusType(scope.row.status)"
@@ -166,7 +231,12 @@
           </el-table-column>
 
           <!-- 操作列 -->
-          <el-table-column label="操作" width="200" fixed="right" align="center">
+          <el-table-column
+            label="操作"
+            width="200"
+            fixed="right"
+            align="center"
+          >
             <template slot-scope="scope">
               <el-button
                 type="primary"
@@ -213,14 +283,14 @@
         <!-- 分页 -->
         <div class="pagination-container">
           <el-pagination
-            @size-change="handleSizeChange"
-            @current-change="handlePageChange"
             :current-page="pagination.currentPage"
             :page-sizes="[10, 20, 50, 100]"
             :page-size="pagination.pageSize"
             layout="total, sizes, prev, pager, next, jumper"
             :total="pagination.total"
             background
+            @size-change="handleSizeChange"
+            @current-change="handlePageChange"
           />
         </div>
       </div>

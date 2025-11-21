@@ -37,7 +37,7 @@ export function renewBook(recordId, renewDays) {
 // 分页查询借阅记录
 export function getBorrowRecordsPage(params) {
   return request({
-    url: '/borrow/page',
+    url: '/api/borrow/page',
     method: 'get',
     params
   })
@@ -46,7 +46,7 @@ export function getBorrowRecordsPage(params) {
 // 获取逾期记录
 export function getOverdueRecords() {
   return request({
-    url: '/borrow/overdue',
+    url: '/api/borrow/overdueRecords',
     method: 'get'
   })
 }

@@ -2,7 +2,10 @@
   <div class="login-container">
     <div class="login-form">
       <el-card class="login-card">
-        <div slot="header" class="login-header">
+        <div
+          slot="header"
+          class="login-header"
+        >
           <h2>图书馆管理系统</h2>
           <p>请登录您的账户</p>
         </div>
@@ -48,7 +51,10 @@
         </el-form>
         
         <div class="login-footer">
-          <el-button type="text" @click="showRegister = true">
+          <el-button
+            type="text"
+            @click="showRegister = true"
+          >
             还没有账户？立即注册
           </el-button>
         </div>
@@ -128,8 +134,14 @@
       </el-form>
       
       <div slot="footer">
-        <el-button @click="handleCloseRegister">取消</el-button>
-        <el-button type="primary" @click="handleRegister" :loading="registerLoading">
+        <el-button @click="handleCloseRegister">
+          取消
+        </el-button>
+        <el-button
+          type="primary"
+          :loading="registerLoading"
+          @click="handleRegister"
+        >
           {{ registerLoading ? '注册中...' : '注册' }}
         </el-button>
       </div>

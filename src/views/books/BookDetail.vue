@@ -3,10 +3,18 @@
     <el-card>
       <div slot="header">
         <el-breadcrumb separator="/">
-          <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
-          <el-breadcrumb-item :to="{ path: '/books' }">图书列表</el-breadcrumb-item>
-          <el-breadcrumb-item v-if="book && book.id">{{ book.title }}</el-breadcrumb-item>
-          <el-breadcrumb-item v-else>图书详情</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/' }">
+            首页
+          </el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/books' }">
+            图书列表
+          </el-breadcrumb-item>
+          <el-breadcrumb-item v-if="book && book.id">
+            {{ book.title }}
+          </el-breadcrumb-item>
+          <el-breadcrumb-item v-else>
+            图书详情
+          </el-breadcrumb-item>
         </el-breadcrumb>
       </div>
 
@@ -56,36 +64,68 @@
           </div>
         </div>
         
-        <span slot="footer" class="dialog-footer">
-          <el-button @click="handleCancelBorrow" :disabled="borrowing">取消</el-button>
+        <span
+          slot="footer"
+          class="dialog-footer"
+        >
+          <el-button
+            :disabled="borrowing"
+            @click="handleCancelBorrow"
+          >取消</el-button>
           <el-button 
             type="primary" 
-            @click="confirmBorrow" 
-            :loading="borrowing"
+            :loading="borrowing" 
             :disabled="borrowing"
+            @click="confirmBorrow"
           >
             {{ borrowing ? '借阅中...' : '确认借阅' }}
           </el-button>
         </span>
       </el-dialog>
 
-      <div v-if="loading" class="loading">
-        <el-skeleton :rows="6" animated />
+      <div
+        v-if="loading"
+        class="loading"
+      >
+        <el-skeleton
+          :rows="6"
+          animated
+        />
       </div>
 
       <!-- 增强条件判断 -->
-      <div v-else-if="book && (book.id || book.bookId)" class="book-content">
+      <div
+        v-else-if="book && (book.id || book.bookId)"
+        class="book-content"
+      >
         <el-row :gutter="20">
           <el-col :span="16">
-            <h1 class="book-title">{{ book.title || '未知标题' }}</h1>
+            <h1 class="book-title">
+              {{ book.title || '未知标题' }}
+            </h1>
 
-            <el-descriptions :column="2" border>
-              <el-descriptions-item label="作者">{{ book.author || '未知' }}</el-descriptions-item>
-              <el-descriptions-item label="ISBN">{{ book.isbn || '未知' }}</el-descriptions-item>
-              <el-descriptions-item label="出版社">{{ book.publisher || '未知' }}</el-descriptions-item>
-              <el-descriptions-item label="出版日期">{{ formatDate(book.publishDate) }}</el-descriptions-item>
-              <el-descriptions-item label="分类">{{ book.category || '未分类' }}</el-descriptions-item>
-              <el-descriptions-item label="页数">{{ book.pages || '未知' }}页</el-descriptions-item>
+            <el-descriptions
+              :column="2"
+              border
+            >
+              <el-descriptions-item label="作者">
+                {{ book.author || '未知' }}
+              </el-descriptions-item>
+              <el-descriptions-item label="ISBN">
+                {{ book.isbn || '未知' }}
+              </el-descriptions-item>
+              <el-descriptions-item label="出版社">
+                {{ book.publisher || '未知' }}
+              </el-descriptions-item>
+              <el-descriptions-item label="出版日期">
+                {{ formatDate(book.publishDate) }}
+              </el-descriptions-item>
+              <el-descriptions-item label="分类">
+                {{ book.category || '未分类' }}
+              </el-descriptions-item>
+              <el-descriptions-item label="页数">
+                {{ book.pages || '未知' }}页
+              </el-descriptions-item>
 
               <!-- 库存相关字段 - 兼容不同字段名 -->
               <el-descriptions-item label="库存状态">
@@ -95,7 +135,9 @@
               </el-descriptions-item>
 
               <el-descriptions-item label="总副本数">
-                <el-tag type="info">{{ totalCopies }} 本</el-tag>
+                <el-tag type="info">
+                  {{ totalCopies }} 本
+                </el-tag>
               </el-descriptions-item>
 
               <el-descriptions-item label="可用副本">
@@ -105,14 +147,19 @@
               </el-descriptions-item>
 
               <el-descriptions-item label="位置">
-                <i class="el-icon-location"></i> {{ book.location || '未知' }}
+                <i class="el-icon-location" /> {{ book.location || '未知' }}
               </el-descriptions-item>
             </el-descriptions>
 
             <!-- 内容区域 -->
-            <div v-if="book.description" class="description-section">
+            <div
+              v-if="book.description"
+              class="description-section"
+            >
               <h3>内容简介</h3>
-              <p class="content-text">{{ book.description }}</p>
+              <p class="content-text">
+                {{ book.description }}
+              </p>
             </div>
           </el-col>
 
@@ -124,29 +171,48 @@
                 size="large" 
                 :disabled="!canBorrow || borrowing" 
                 :loading="borrowing"
-                @click="showBorrowConfirm" 
-                style="width: 100%; margin-bottom: 10px;"
+                style="width: 100%; margin-bottom: 10px;" 
+                @click="showBorrowConfirm"
               >
-                <i class="el-icon-reading"></i> {{ borrowButtonText }}
+                <i class="el-icon-reading" /> {{ borrowButtonText }}
               </el-button>
 
               <!-- 显示当前登录状态 -->
-              <div v-if="!$store.state.user.userInfo" class="login-status">
-                <el-alert type="warning" :closable="false">
-                  当前未登录，请先<a href="/login" style="color: #409EFF; text-decoration: underline;">登录</a>
+              <div
+                v-if="!$store.state.user.userInfo"
+                class="login-status"
+              >
+                <el-alert
+                  type="warning"
+                  :closable="false"
+                >
+                  当前未登录，请先<a
+                    href="/login"
+                    style="color: #409EFF; text-decoration: underline;"
+                  >登录</a>
                 </el-alert>
               </div>
 
-              <el-button @click="$router.back()" style="width: 100%; margin-bottom: 10px;">
-                <i class="el-icon-arrow-left"></i> 返回列表
+              <el-button
+                style="width: 100%; margin-bottom: 10px;"
+                @click="$router.back()"
+              >
+                <i class="el-icon-arrow-left" /> 返回列表
               </el-button>
 
-              <el-button type="info" @click="handleAddToFavorites" style="width: 100%; margin-bottom: 20px;">
-                <i class="el-icon-star-off"></i> 加入收藏
+              <el-button
+                type="info"
+                style="width: 100%; margin-bottom: 20px;"
+                @click="handleAddToFavorites"
+              >
+                <i class="el-icon-star-off" /> 加入收藏
               </el-button>
 
               <!-- 库存信息卡片 -->
-              <el-card header="库存信息" style="margin-bottom: 20px;">
+              <el-card
+                header="库存信息"
+                style="margin-bottom: 20px;"
+              >
                 <div class="inventory-info">
                   <div class="info-item">
                     <span class="label">总副本数:</span>
@@ -169,7 +235,10 @@
                   </div>
                   <div class="info-item">
                     <span class="label">借阅条件:</span>
-                    <span class="value" :class="canBorrow ? 'success' : 'error'">
+                    <span
+                      class="value"
+                      :class="canBorrow ? 'success' : 'error'"
+                    >
                       {{ canBorrow ? '满足借阅条件' : '不满足借阅条件' }}
                     </span>
                   </div>
@@ -198,10 +267,20 @@
         </el-row>
       </div>
 
-      <div v-else class="not-found">
-        <el-result icon="error" title="图书不存在" sub-title="抱歉，您查找的图书不存在或已被删除">
+      <div
+        v-else
+        class="not-found"
+      >
+        <el-result
+          icon="error"
+          title="图书不存在"
+          sub-title="抱歉，您查找的图书不存在或已被删除"
+        >
           <template #extra>
-            <el-button type="primary" @click="$router.push('/books')">
+            <el-button
+              type="primary"
+              @click="$router.push('/books')"
+            >
               返回图书列表
             </el-button>
           </template>

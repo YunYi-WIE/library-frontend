@@ -1,10 +1,25 @@
 <template>
   <div class="borrow-record-table">
-    <el-table :data="tableData" style="width: 100%">
-      <el-table-column prop="bookName" label="图书名称"></el-table-column>
-      <el-table-column prop="borrowDate" label="借阅日期"></el-table-column>
-      <el-table-column prop="dueDate" label="应还日期"></el-table-column>
-      <el-table-column prop="status" label="状态">
+    <el-table
+      :data="tableData"
+      style="width: 100%"
+    >
+      <el-table-column
+        prop="bookName"
+        label="图书名称"
+      />
+      <el-table-column
+        prop="borrowDate"
+        label="借阅日期"
+      />
+      <el-table-column
+        prop="dueDate"
+        label="应还日期"
+      />
+      <el-table-column
+        prop="status"
+        label="状态"
+      >
         <template #default="scope">
           <el-tag :type="getStatusType(scope.row.status)">
             {{ getStatusText(scope.row.status) }}

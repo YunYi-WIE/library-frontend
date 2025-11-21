@@ -7,54 +7,91 @@
           type="primary" 
           size="small" 
           style="float: right;"
-          @click="refreshData"
           :loading="loading"
+          @click="refreshData"
         >
-          <i class="el-icon-refresh"></i> 刷新
+          <i class="el-icon-refresh" /> 刷新
         </el-button>
       </div>
 
       <el-table
-        :data="borrowRecords"
         v-loading="loading"
+        :data="borrowRecords"
         style="width: 100%"
       >
-        <el-table-column prop="bookTitle" label="图书名称" min-width="200">
+        <el-table-column
+          prop="bookTitle"
+          label="图书名称"
+          min-width="200"
+        >
           <template slot-scope="scope">
-            <router-link :to="`/books/${scope.row.bookId}`" class="book-link">
+            <router-link
+              :to="`/books/${scope.row.bookId}`"
+              class="book-link"
+            >
               {{ scope.row.bookTitle }}
             </router-link>
           </template>
         </el-table-column>
-        <el-table-column prop="author" label="作者" width="120"></el-table-column>
-        <el-table-column prop="borrowDate" label="借阅日期" width="120">
+        <el-table-column
+          prop="author"
+          label="作者"
+          width="120"
+        />
+        <el-table-column
+          prop="borrowDate"
+          label="借阅日期"
+          width="120"
+        >
           <template slot-scope="scope">
             {{ formatDate(scope.row.borrowDate) }}
           </template>
         </el-table-column>
-        <el-table-column prop="returnDate" label="应还日期" width="120">
+        <el-table-column
+          prop="returnDate"
+          label="应还日期"
+          width="120"
+        >
           <template slot-scope="scope">
             {{ formatDate(scope.row.returnDate) }}
           </template>
         </el-table-column>
-        <el-table-column prop="actualReturnDate" label="实际归还" width="120">
+        <el-table-column
+          prop="actualReturnDate"
+          label="实际归还"
+          width="120"
+        >
           <template slot-scope="scope">
             {{ scope.row.actualReturnDate ? formatDate(scope.row.actualReturnDate) : '未归还' }}
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column
+          prop="status"
+          label="状态"
+          width="100"
+        >
           <template slot-scope="scope">
-            <el-tag :type="getStatusType(scope.row.status)" size="small">
+            <el-tag
+              :type="getStatusType(scope.row.status)"
+              size="small"
+            >
               {{ getStatusText(scope.row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="fine" label="罚款" width="100">
+        <el-table-column
+          prop="fine"
+          label="罚款"
+          width="100"
+        >
           <template slot-scope="scope">
             {{ scope.row.fine > 0 ? `¥${scope.row.fine}` : '无' }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200">
+        <el-table-column
+          label="操作"
+          width="200"
+        >
           <template slot-scope="scope">
             <el-button 
               v-if="scope.row.status === 0" 
@@ -78,15 +115,14 @@
 
       <div class="pagination-container">
         <el-pagination
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
           :current-page="pagination.current"
           :page-sizes="[10, 20, 50]"
           :page-size="pagination.size"
           layout="total, sizes, prev, pager, next, jumper"
           :total="pagination.total"
-        >
-        </el-pagination>
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
       </div>
     </el-card>
   </div>

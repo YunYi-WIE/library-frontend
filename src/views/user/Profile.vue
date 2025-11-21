@@ -1,7 +1,10 @@
 <template>
   <div class="profile-container">
     <el-card>
-      <div slot="header" class="profile-header">
+      <div
+        slot="header"
+        class="profile-header"
+      >
         <span class="profile-title">个人中心</span>
         <el-button 
           v-if="!editMode" 
@@ -12,7 +15,9 @@
           编辑信息
         </el-button>
         <div v-else>
-          <el-button @click="cancelEdit">取消</el-button>
+          <el-button @click="cancelEdit">
+            取消
+          </el-button>
           <el-button 
             type="primary" 
             :loading="loading" 
@@ -25,12 +30,25 @@
       
       <div class="profile-content">
         <!-- 查看模式 -->
-        <div v-if="!editMode" class="view-mode">
+        <div
+          v-if="!editMode"
+          class="view-mode"
+        >
           <el-row :gutter="30">
-            <el-col :xs="24" :sm="8">
+            <el-col
+              :xs="24"
+              :sm="8"
+            >
               <div class="avatar-section">
-                <el-avatar :size="120" :src="userInfo.avatar" class="user-avatar">
-                  <i class="el-icon-user-solid" v-if="!userInfo.avatar"></i>
+                <el-avatar
+                  :size="120"
+                  :src="userInfo.avatar"
+                  class="user-avatar"
+                >
+                  <i
+                    v-if="!userInfo.avatar"
+                    class="el-icon-user-solid"
+                  />
                 </el-avatar>
                 <div class="user-role">
                   <el-tag 
@@ -44,10 +62,16 @@
               </div>
             </el-col>
             
-            <el-col :xs="24" :sm="16">
+            <el-col
+              :xs="24"
+              :sm="16"
+            >
               <div class="info-section">
                 <h3>基本信息</h3>
-                <el-descriptions :column="1" border>
+                <el-descriptions
+                  :column="1"
+                  border
+                >
                   <el-descriptions-item label="用户名">
                     {{ userInfo.username || '未设置' }}
                   </el-descriptions-item>
@@ -80,7 +104,10 @@
         </div>
         
         <!-- 编辑模式 -->
-        <div v-else class="edit-mode">
+        <div
+          v-else
+          class="edit-mode"
+        >
           <el-form 
             ref="profileForm" 
             :model="tempUserInfo" 
@@ -89,29 +116,43 @@
             label-position="left"
           >
             <el-row :gutter="20">
-              <el-col :xs="24" :sm="12">
-                <el-form-item label="用户名" prop="username">
+              <el-col
+                :xs="24"
+                :sm="12"
+              >
+                <el-form-item
+                  label="用户名"
+                  prop="username"
+                >
                   <el-input 
                     v-model="tempUserInfo.username" 
                     placeholder="请输入用户名"
                     :disabled="true"
                   >
                     <template slot="prepend">
-                      <i class="el-icon-user"></i>
+                      <i class="el-icon-user" />
                     </template>
                   </el-input>
-                  <div class="form-tip">用户名不可修改</div>
+                  <div class="form-tip">
+                    用户名不可修改
+                  </div>
                 </el-form-item>
               </el-col>
               
-              <el-col :xs="24" :sm="12">
-                <el-form-item label="真实姓名" prop="realName">
+              <el-col
+                :xs="24"
+                :sm="12"
+              >
+                <el-form-item
+                  label="真实姓名"
+                  prop="realName"
+                >
                   <el-input 
                     v-model="tempUserInfo.realName" 
                     placeholder="请输入真实姓名"
                   >
                     <template slot="prepend">
-                      <i class="el-icon-edit"></i>
+                      <i class="el-icon-edit" />
                     </template>
                   </el-input>
                 </el-form-item>
@@ -119,52 +160,75 @@
             </el-row>
             
             <el-row :gutter="20">
-              <el-col :xs="24" :sm="12">
-                <el-form-item label="手机号" prop="phone">
+              <el-col
+                :xs="24"
+                :sm="12"
+              >
+                <el-form-item
+                  label="手机号"
+                  prop="phone"
+                >
                   <el-input 
                     v-model="tempUserInfo.phone" 
                     placeholder="请输入手机号"
                   >
                     <template slot="prepend">
-                      <i class="el-icon-phone"></i>
+                      <i class="el-icon-phone" />
                     </template>
                   </el-input>
                 </el-form-item>
               </el-col>
               
-              <el-col :xs="24" :sm="12">
-                <el-form-item label="邮箱" prop="email">
+              <el-col
+                :xs="24"
+                :sm="12"
+              >
+                <el-form-item
+                  label="邮箱"
+                  prop="email"
+                >
                   <el-input 
                     v-model="tempUserInfo.email" 
                     placeholder="请输入邮箱"
                   >
                     <template slot="prepend">
-                      <i class="el-icon-message"></i>
+                      <i class="el-icon-message" />
                     </template>
                   </el-input>
                 </el-form-item>
               </el-col>
             </el-row>
             
-            <el-form-item label="头像" prop="avatar">
+            <el-form-item
+              label="头像"
+              prop="avatar"
+            >
               <el-input 
                 v-model="tempUserInfo.avatar" 
                 placeholder="请输入头像URL"
               >
                 <template slot="prepend">
-                  <i class="el-icon-picture"></i>
+                  <i class="el-icon-picture" />
                 </template>
               </el-input>
-              <div class="form-tip">请输入图片URL地址</div>
+              <div class="form-tip">
+                请输入图片URL地址
+              </div>
               
-              <div v-if="tempUserInfo.avatar" class="avatar-preview">
+              <div
+                v-if="tempUserInfo.avatar"
+                class="avatar-preview"
+              >
                 <el-image 
                   :src="tempUserInfo.avatar" 
                   fit="cover" 
                   style="width: 100px; height: 100px;"
                 >
-                  <div slot="error" class="image-slot">
-                    <i class="el-icon-picture-outline"></i>
+                  <div
+                    slot="error"
+                    class="image-slot"
+                  >
+                    <i class="el-icon-picture-outline" />
                   </div>
                 </el-image>
               </div>
@@ -187,33 +251,44 @@
         :rules="passwordRules" 
         label-width="80px"
       >
-        <el-form-item label="原密码" prop="oldPassword">
+        <el-form-item
+          label="原密码"
+          prop="oldPassword"
+        >
           <el-input 
             v-model="passwordForm.oldPassword" 
             type="password" 
             placeholder="请输入原密码"
             show-password
-          ></el-input>
+          />
         </el-form-item>
-        <el-form-item label="新密码" prop="newPassword">
+        <el-form-item
+          label="新密码"
+          prop="newPassword"
+        >
           <el-input 
             v-model="passwordForm.newPassword" 
             type="password" 
             placeholder="请输入新密码"
             show-password
-          ></el-input>
+          />
         </el-form-item>
-        <el-form-item label="确认密码" prop="confirmPassword">
+        <el-form-item
+          label="确认密码"
+          prop="confirmPassword"
+        >
           <el-input 
             v-model="passwordForm.confirmPassword" 
             type="password" 
             placeholder="请确认新密码"
             show-password
-          ></el-input>
+          />
         </el-form-item>
       </el-form>
       <div slot="footer">
-        <el-button @click="passwordDialogVisible = false">取消</el-button>
+        <el-button @click="passwordDialogVisible = false">
+          取消
+        </el-button>
         <el-button 
           type="primary" 
           :loading="passwordLoading" 

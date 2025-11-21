@@ -7,6 +7,11 @@
 <script>
 export default {
   name: 'App',
+  watch: {
+    '$route'() {
+      this.checkAuthentication()
+    }
+  },
   mounted() {
     // 应用启动时强制检查登录状态
     this.checkAuthentication()
@@ -37,11 +42,6 @@ export default {
         this.$router.push('/')
         return
       }
-    }
-  },
-  watch: {
-    '$route'() {
-      this.checkAuthentication()
     }
   }
 }

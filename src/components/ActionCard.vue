@@ -1,11 +1,20 @@
 <!-- src/components/ActionCard.vue -->
 <template>
-  <el-card class="action-card" shadow="hover" @click="$emit('click')">
+  <el-card
+    class="action-card"
+    shadow="hover"
+    @click="$emit('click')"
+  >
     <div class="action-content">
-      <div class="action-icon" :style="{ color }">
-        <i :class="action.icon"></i>
+      <div
+        class="action-icon"
+        :style="{ color }"
+      >
+        <i :class="action.icon" />
       </div>
-      <div class="action-name">{{ action.name }}</div>
+      <div class="action-name">
+        {{ action.name }}
+      </div>
     </div>
   </el-card>
 </template>
