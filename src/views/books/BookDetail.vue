@@ -25,7 +25,7 @@
         width="500px"
         :before-close="handleCancelBorrow"
       >
-        <div class="borrow-confirm-content">
+        <div v-if="book" class="borrow-confirm-content">
           <el-alert
             type="info"
             title="借阅信息"
@@ -75,7 +75,7 @@
           <el-button 
             type="primary" 
             :loading="borrowing" 
-            :disabled="borrowing"
+            :disabled="borrowing || !book"
             @click="confirmBorrow"
           >
             {{ borrowing ? '借阅中...' : '确认借阅' }}
@@ -298,7 +298,7 @@ export default {
   data() {
     return {
       loading: true,
-      book: null,
+      book: null, // 初始化为null
       borrowStats: {
         totalBorrows: 0,
         currentBorrows: 0,
@@ -349,7 +349,7 @@ export default {
         }
       }
 
-      console.log('👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤 用户信息检查:', {
+      console.log('👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤 用户信息检查:', {
         token: !!token,
         userInfoFromStorage: !!userInfoFromStorage,
         userInfoFromVuex: !!userInfoFromVuex,
@@ -357,7 +357,7 @@ export default {
       })
 
       if (!token || !userInfo || !userInfo.id) {
-        console.log('❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌ 用户未登录')
+        console.log('❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌ 用户未登录')
         return false
       }
 
@@ -366,7 +366,7 @@ export default {
         (this.book.status === 1 || this.book.available === true) &&
         this.availableCopies > 0
 
-      console.log('📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 图书可借状态:', bookAvailable)
+      console.log('📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 图书可借状态:', bookAvailable)
       return bookAvailable
     },
     
@@ -374,25 +374,25 @@ export default {
       if (!this.book) return '加载中...'
 
       const userInfo = this.$store?.state?.user?.userInfo || {}
-      console.log('🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态 - 用户信息:', userInfo)
+      console.log('🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态 - 用户信息:', userInfo)
 
       if (!userInfo.id) {
-        console.log('🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 请先登录')
+        console.log('🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 请先登录')
         return '请先登录'
       }
       if (!(this.book.status === 1 || this.book.available === true)) {
-        console.log('🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 不可借阅')
+        console.log('🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 不可借阅')
         return '不可借阅'
       }
       if (this.availableCopies <= 0) {
-        console.log('🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 库存不足')
+        console.log('🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 库存不足')
         return '库存不足'
       }
       if (this.borrowing) {
-        console.log('🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 借阅中...')
+        console.log('🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 借阅中...')
         return '借阅中...'
       }
-      console.log('🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 立即借阅')
+      console.log('🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 立即借阅')
       return '立即借阅'
     },
 
@@ -447,7 +447,7 @@ export default {
       const token = localStorage.getItem('token')
       const userInfoStr = localStorage.getItem('userInfo')
       
-      console.log('🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍 检查用户状态:', {
+      console.log('🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍 检查用户状态:', {
         token: token ? '存在' : '不存在',
         userInfo: userInfoStr ? '存在' : '不存在'
       })
@@ -470,7 +470,7 @@ export default {
       try {
         const bookId = this.$route.params.id
         const response = await getBookDetail(bookId)
-        console.log('📊📊📊📊 图书详情API响应:', response)
+        console.log('📊📊📊📊📊📊📊📊 图书详情API响应:', response)
         if (response.code === 200) {
           // 确保数字字段有合理的默认值
           this.book = {
@@ -479,7 +479,7 @@ export default {
             totalCopies: Number(response.data.totalCopies) || Number(response.data.stock) || 0,
             stock: Number(response.data.stock) || 0
           }
-          console.log('📊📊📊📊 图书详情数据 - 可用副本:', {
+          console.log('📊📊📊📊📊📊📊📊 图书详情数据 - 可用副本:', {
             availableCopies: this.book.availableCopies,
             availableStock: this.book.availableStock,
             stock: this.book.stock,
@@ -552,7 +552,7 @@ export default {
           expectedReturnDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30天后
         }
         
-        console.log('📖📖📖📖📖📖📖📖 借阅请求参数:', borrowData)
+        console.log('📖📖📖📖📖📖📖📖📖📖📖📖📖📖📖📖 借阅请求参数:', borrowData)
         const response = await borrowBook(borrowData)
         
         if (response.code === 200) {

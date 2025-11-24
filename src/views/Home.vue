@@ -16,24 +16,24 @@
             size="small"
             class="role-tag"
           >
-            <i class="el-icon-s-custom" /> 管理员
+            <i class="el-icon-s-custom"></i> 管理员
           </el-tag>
           <el-tag v-else type="info" size="small" class="role-tag">
-            <i class="el-icon-user" /> 普通用户
+            <i class="el-icon-user"></i> 普通用户
           </el-tag>
 
           <el-dropdown @command="handleUserCommand">
             <span class="el-dropdown-link">
               <el-avatar :size="32" :src="userInfo.avatar">
-                <i v-if="!userInfo.avatar" class="el-icon-user-solid" />
+                <i v-if="!userInfo.avatar" class="el-icon-user-solid"></i>
               </el-avatar>
             </span>
             <el-dropdown-menu slot="dropdown">
               <el-dropdown-item command="profile">
-                <i class="el-icon-user" /> 个人中心
+                <i class="el-icon-user"></i> 个人中心
               </el-dropdown-item>
               <el-dropdown-item command="logout" divided>
-                <i class="el-icon-switch-button" /> 退出登录
+                <i class="el-icon-switch-button"></i> 退出登录
               </el-dropdown-item>
             </el-dropdown-menu>
           </el-dropdown>
@@ -57,10 +57,10 @@
                 effect="dark"
                 class="role-badge"
               >
-                <i class="el-icon-s-custom" /> 系统管理员
+                <i class="el-icon-s-custom"></i> 系统管理员
               </el-tag>
               <el-tag v-else type="info" effect="dark" class="role-badge">
-                <i class="el-icon-user" /> 普通读者
+                <i class="el-icon-user"></i> 普通读者
               </el-tag>
 
               <span class="login-time">登录时间：{{ loginTime }}</span>
@@ -76,17 +76,15 @@
             <el-card class="stat-card">
               <div class="stat-content">
                 <div class="stat-icon" style="color: #409eff">
-                  <i class="el-icon-reading" />
+                  <i class="el-icon-reading"></i>
                 </div>
                 <div class="stat-info">
-                  <div class="stat-value">
-                    {{ stats.totalBooks }}
-                  </div>
+                  <div class="stat-value">{{ stats.totalBooks }}</div>
                   <div class="stat-title">总藏书量</div>
-                  <div v-if="userInfo.role === 1" class="stat-subtitle">
+                  <div class="stat-subtitle" v-if="userInfo.role === 1">
                     系统总藏书
                   </div>
-                  <div v-else class="stat-subtitle">可借阅图书总数</div>
+                  <div class="stat-subtitle" v-else>可借阅图书总数</div>
                 </div>
               </div>
             </el-card>
@@ -95,19 +93,17 @@
             <el-card class="stat-card">
               <div class="stat-content">
                 <div class="stat-icon" style="color: #67c23a">
-                  <i class="el-icon-notebook-2" />
+                  <i class="el-icon-notebook-2"></i>
                 </div>
                 <div class="stat-info">
-                  <div class="stat-value">
-                    {{ stats.borrowedBooks }}
-                  </div>
+                  <div class="stat-value">{{ stats.borrowedBooks }}</div>
                   <div class="stat-title">
                     {{ userInfo.role === 1 ? '在借图书' : '我的在借' }}
                   </div>
-                  <div v-if="userInfo.role === 1" class="stat-subtitle">
+                  <div class="stat-subtitle" v-if="userInfo.role === 1">
                     系统当前借出
                   </div>
-                  <div v-else class="stat-subtitle">个人借阅中</div>
+                  <div class="stat-subtitle" v-else>个人借阅中</div>
                 </div>
               </div>
             </el-card>
@@ -116,19 +112,17 @@
             <el-card class="stat-card">
               <div class="stat-content">
                 <div class="stat-icon" style="color: #e6a23c">
-                  <i class="el-icon-date" />
+                  <i class="el-icon-date"></i>
                 </div>
                 <div class="stat-info">
-                  <div class="stat-value">
-                    {{ stats.todayBorrows }}
-                  </div>
+                  <div class="stat-value">{{ stats.todayBorrows }}</div>
                   <div class="stat-title">
                     {{ userInfo.role === 1 ? '今日借阅' : '今日借阅' }}
                   </div>
-                  <div v-if="userInfo.role === 1" class="stat-subtitle">
+                  <div class="stat-subtitle" v-if="userInfo.role === 1">
                     系统今日借阅
                   </div>
-                  <div v-else class="stat-subtitle">个人今日借阅</div>
+                  <div class="stat-subtitle" v-else>个人今日借阅</div>
                 </div>
               </div>
             </el-card>
@@ -137,19 +131,17 @@
             <el-card class="stat-card">
               <div class="stat-content">
                 <div class="stat-icon" style="color: #f56c6c">
-                  <i class="el-icon-warning" />
+                  <i class="el-icon-warning"></i>
                 </div>
                 <div class="stat-info">
-                  <div class="stat-value">
-                    {{ stats.overdueBooks }}
-                  </div>
+                  <div class="stat-value">{{ stats.overdueBooks }}</div>
                   <div class="stat-title">
                     {{ userInfo.role === 1 ? '逾期未还' : '我的逾期' }}
                   </div>
-                  <div v-if="userInfo.role === 1" class="stat-subtitle">
+                  <div class="stat-subtitle" v-if="userInfo.role === 1">
                     系统逾期未还
                   </div>
-                  <div v-else class="stat-subtitle">个人逾期未还</div>
+                  <div class="stat-subtitle" v-else>个人逾期未还</div>
                 </div>
               </div>
             </el-card>
@@ -162,7 +154,7 @@
         <h2>快捷操作</h2>
         <el-row :gutter="20">
           <el-col
-            v-for="action in quickActions"
+            v-for="action in filteredQuickActions"
             :key="action.name"
             :xs="12"
             :sm="6"
@@ -171,19 +163,15 @@
             <el-card
               class="action-card"
               shadow="hover"
-              :class="{ 'admin-only': action.requiresAdmin }"
               @click.native="handleAction(action)"
+              :class="{ 'admin-only': action.requiresAdmin }"
             >
               <div class="action-content">
                 <div class="action-icon" :style="{ color: action.color }">
-                  <i :class="action.icon" />
+                  <i :class="action.icon"></i>
                 </div>
-                <div class="action-name">
-                  {{ action.name }}
-                </div>
-                <div class="action-desc">
-                  {{ action.description }}
-                </div>
+                <div class="action-name">{{ action.name }}</div>
+                <div class="action-desc">{{ action.description }}</div>
                 <el-tag
                   v-if="action.requiresAdmin"
                   type="danger"
@@ -198,7 +186,7 @@
         </el-row>
       </section>
 
-      <!-- 最近借阅记录表格部分 -->
+      <!-- 最近借阅记录 -->
       <section class="recent-records">
         <el-card>
           <div slot="header" class="card-header">
@@ -213,124 +201,72 @@
             :data="recentRecords"
             v-loading="loading"
             empty-text="暂无借阅记录"
-            style="width: 100%"
           >
-            <!-- 管理员显示借阅人用户名 -->
+            <!-- 管理员显示读者姓名 -->
             <el-table-column
               v-if="userInfo.role === 1"
               prop="username"
               label="借阅人"
               width="120"
-              align="center"
-            >
-              <template slot-scope="scope">
-                <span>{{ scope.row.username || '未知用户' }}</span>
-              </template>
-            </el-table-column>
+            ></el-table-column>
 
-            <!-- 图书名称显示标题 -->
             <el-table-column
               prop="bookTitle"
               label="图书名称"
               min-width="200"
-              show-overflow-tooltip
-            >
-              <template slot-scope="scope">
-                <span class="book-title-text">{{
-                  scope.row.bookTitle || '未知图书'
-                }}</span>
-              </template>
-            </el-table-column>
-
-            <el-table-column
-              prop="borrowDate"
-              label="借阅日期"
-              width="120"
-              align="center"
-            >
+            ></el-table-column>
+            <el-table-column prop="borrowDate" label="借阅日期" width="120">
               <template slot-scope="scope">
                 {{ formatDate(scope.row.borrowDate) }}
               </template>
             </el-table-column>
-
-            <el-table-column
-              prop="returnDate"
-              label="应还日期"
-              width="120"
-              align="center"
-            >
+            <el-table-column prop="returnDate" label="应还日期" width="120">
               <template slot-scope="scope">
                 {{ formatDate(scope.row.returnDate) }}
               </template>
             </el-table-column>
-
-            <el-table-column
-              prop="status"
-              label="状态"
-              width="100"
-              align="center"
-            >
+            <el-table-column prop="status" label="状态" width="100">
               <template slot-scope="scope">
-                <el-tag
-                  :type="getStatusType(scope.row.status)"
-                  size="small"
-                  effect="light"
-                >
+                <el-tag :type="getStatusType(scope.row.status)" size="small">
                   {{ getStatusText(scope.row.status) }}
                 </el-tag>
               </template>
             </el-table-column>
-
-            <el-table-column
-              label="操作"
-              width="120"
-              align="center"
-              fixed="right"
-            >
+            <el-table-column label="操作" width="120">
               <template slot-scope="scope">
-                <div class="action-buttons">
-                  <el-button
-                    v-if="scope.row.status === 0 && userInfo.role !== 1"
-                    type="primary"
-                    size="mini"
-                    @click="handleReturnBook(scope.row)"
-                    plain
-                  >
-                    归还
-                  </el-button>
-                  <el-button
-                    v-if="scope.row.status === 0 && userInfo.role !== 1"
-                    type="success"
-                    size="mini"
-                    @click="handleRenewBook(scope.row)"
-                    plain
-                  >
-                    续借
-                  </el-button>
-                  <span v-if="scope.row.status !== 0" class="no-action">-</span>
-                </div>
+                <el-button
+                  v-if="scope.row.status === 0 && userInfo.role !== 1"
+                  type="text"
+                  size="mini"
+                  @click="handleReturnBook(scope.row)"
+                >
+                  归还
+                </el-button>
+                <el-button
+                  v-if="scope.row.status === 0 && userInfo.role !== 1"
+                  type="text"
+                  size="mini"
+                  @click="handleRenewBook(scope.row)"
+                >
+                  续借
+                </el-button>
+                <span
+                  v-if="scope.row.status !== 0"
+                  style="color: #909399; font-size: 12px"
+                >
+                  无操作
+                </span>
               </template>
             </el-table-column>
           </el-table>
-
-          <!-- 空状态提示 -->
-          <div
-            v-if="recentRecords.length === 0 && !loading"
-            class="empty-state"
-          >
-            <i class="el-icon-notebook-2"></i>
-            <p>
-              {{ userInfo.role === 1 ? '暂无借阅记录' : '您还没有借阅记录' }}
-            </p>
-          </div>
         </el-card>
       </section>
 
       <!-- 系统公告（管理员可见） -->
-      <section v-if="userInfo.role === 1" class="announcement-section">
+      <section class="announcement-section" v-if="userInfo.role === 1">
         <el-card>
           <div slot="header" class="card-header">
-            <span><i class="el-icon-megaphone" /> 系统公告</span>
+            <span><i class="el-icon-megaphone"></i> 系统公告</span>
             <el-button type="text" @click="handleAddAnnouncement">
               发布公告
             </el-button>
@@ -355,9 +291,10 @@ import {
   getRecentBorrowRecords,
   returnBook,
   renewBook,
+  getUserOverdueCount,
 } from '@/api/home';
+import { getBorrowRecordsPage } from '@/api/borrow'; // 从正确的路径导入
 import { logout } from '@/api/user';
-import request from '@/utils/request';
 
 export default {
   name: 'LibraryHome',
@@ -369,7 +306,7 @@ export default {
         realName: '',
         phone: '',
         email: '',
-        role: 0, // 默认普通用户
+        role: 0,
         status: 1,
         avatar: '',
         createTime: '',
@@ -393,7 +330,7 @@ export default {
         {
           name: '借阅管理',
           icon: 'el-icon-tickets',
-          path: '/my-borrowings',
+          path: '/borrow-management',
           description: '管理我的借阅记录',
           color: '#67C23A',
           requiresAdmin: false,
@@ -437,20 +374,26 @@ export default {
       loginTime: '',
     };
   },
+  computed: {
+    filteredQuickActions() {
+      return this.quickActions.filter((action) => {
+        if (this.userInfo.role === 1) return true;
+        return !action.requiresAdmin;
+      });
+    },
+    isAdmin() {
+      return this.userInfo && this.userInfo.role === 1;
+    },
+  },
   async mounted() {
-    console.log('Home组件挂载，检查认证状态');
     await this.checkAuthAndLoadData();
     this.updateCurrentDate();
     this.setLoginTime();
   },
   methods: {
-    // 检查认证并加载数据
     async checkAuthAndLoadData() {
       const token = localStorage.getItem('token');
-      console.log('Home检查token:', !!token);
-
       if (!token) {
-        console.log('未找到token，跳转到登录页');
         this.$router.push('/login');
         return;
       }
@@ -460,28 +403,14 @@ export default {
       this.setLoginTime();
     },
 
-    // 加载用户信息
     async loadUserInfo() {
       try {
         const userInfoStr = localStorage.getItem('userInfo');
         if (userInfoStr) {
-          try {
-            this.userInfo = JSON.parse(userInfoStr);
-            console.log('从本地存储加载用户信息:', this.userInfo);
-
-            // 确保角色信息正确
-            if (
-              this.userInfo.role === undefined ||
-              this.userInfo.role === null
-            ) {
-              this.userInfo.role = 0; // 默认普通用户
-            }
-          } catch (parseError) {
-            console.error('解析本地用户信息失败:', parseError);
-            await this.loadUserInfoFromAPI();
+          this.userInfo = JSON.parse(userInfoStr);
+          if (this.userInfo.role === undefined || this.userInfo.role === null) {
+            this.userInfo.role = 0;
           }
-        } else {
-          await this.loadUserInfoFromAPI();
         }
       } catch (error) {
         console.error('加载用户信息失败:', error);
@@ -489,34 +418,14 @@ export default {
       }
     },
 
-    // 从API加载用户信息
-    async loadUserInfoFromAPI() {
-      try {
-        console.log('尝试从API获取用户信息');
-        // 这里应该调用获取用户信息的API
-        const userInfoStr = localStorage.getItem('userInfo');
-        if (userInfoStr) {
-          this.userInfo = JSON.parse(userInfoStr);
-          console.log('API获取用户信息成功:', this.userInfo);
-        } else {
-          this.setDefaultUserInfo();
-        }
-      } catch (error) {
-        console.error('API获取用户信息失败:', error);
-        this.setDefaultUserInfo();
-      }
-    },
-
-    // 设置默认用户信息
     setDefaultUserInfo() {
-      console.log('设置默认用户信息');
       this.userInfo = {
         id: 'unknown',
         username: '用户',
         realName: '用户',
         phone: '',
         email: '',
-        role: 0, // 默认普通用户
+        role: 0,
         status: 1,
         avatar: '',
         createTime: '',
@@ -524,251 +433,247 @@ export default {
       };
     },
 
-    // 主数据加载方法
     async loadHomeData() {
       try {
         this.loading = true;
 
-        const token = localStorage.getItem('token');
-        if (!token) {
-          this.$router.push('/login');
-          return;
+        if (this.userInfo.role === 1) {
+          // 管理员：获取系统全局统计数据
+          await this.loadAdminStats();
+        } else {
+          // 普通用户：获取个人统计数据
+          await this.loadPersonalStats();
         }
 
-        // 1. 获取首页统计数据
+        await this.loadRecentRecords();
+      } catch (error) {
+        console.error('数据加载失败:', error);
+        this.setDefaultStats();
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    // 管理员获取系统统计数据
+    async loadAdminStats() {
+      try {
         const statsResponse = await getHomeStats();
         if (statsResponse.code === 200) {
           const statsData = statsResponse.data;
-
-          if (this.userInfo.role === 1) {
-            // 管理员看到系统全局数据
-            this.stats = {
-              totalBooks: statsData.totalBooks || 0,
-              borrowedBooks: statsData.borrowedBooks || 0,
-              todayBorrows: statsData.todayBorrows || 0,
-              overdueBooks: statsData.overdueBooks || 0,
-            };
-            console.log('管理员统计数据:', this.stats);
-          } else {
-            // 普通用户需要获取个人统计数据
-            await this.loadPersonalStats(statsData);
-          }
+          this.stats = {
+            totalBooks: statsData.totalBooks || 0,
+            borrowedBooks: statsData.borrowedBooks || 0,
+            todayBorrows: statsData.todayBorrows || 0,
+            overdueBooks: statsData.overdueBooks || 0,
+          };
+          console.log('管理员统计数据:', this.stats);
         } else {
           throw new Error(statsResponse.message || '获取统计数据失败');
         }
+      } catch (error) {
+        console.error('管理员统计加载失败:', error);
+        throw error;
+      }
+    },
 
-        // 2. 获取最近借阅记录
-        const recordsResponse = await getRecentBorrowRecords({
-          days: 7,// 最近7天
-          limit: 5,// 最近5条
-          userId: this.userInfo.role === 1 ? null : this.userInfo.id,
+    // 普通用户获取个人统计数据
+    async loadPersonalStats() {
+      try {
+        if (!this.userInfo.id || this.userInfo.id === 'unknown') {
+          console.warn('用户ID不存在，无法获取个人统计数据');
+          this.setDefaultStats();
+          return;
+        }
+
+        // 使用分页查询API获取用户的借阅记录
+        await this.calculatePersonalStats();
+      } catch (error) {
+        console.error('加载个人统计失败:', error);
+        this.setDefaultStats();
+      }
+    },
+
+    // 计算个人统计数据（完整修复版）
+    async calculatePersonalStats() {
+      try {
+        console.log('开始计算个人统计数据...');
+
+        // 1. 获取系统总藏书量
+        let totalBooks = 0;
+        try {
+          const statsResponse = await getHomeStats();
+          if (statsResponse.code === 200) {
+            totalBooks = statsResponse.data.totalBooks || 0;
+            console.log('获取总藏书量成功:', totalBooks);
+          } else {
+            console.warn('获取总藏书量失败:', statsResponse.message);
+          }
+        } catch (error) {
+          console.warn('获取总藏书量异常:', error);
+        }
+
+        // 2. 获取逾期数量
+        let overdueBooks = 0;
+        try {
+          console.log('调用专用逾期数量接口...');
+          const overdueResponse = await getUserOverdueCount(this.userInfo.id);
+          console.log('逾期数量接口响应:', overdueResponse);
+
+          if (overdueResponse.code === 200) {
+            // 关键修复：确保提取的是 data 字段的值
+            overdueBooks =
+              typeof overdueResponse.data === 'number'
+                ? overdueResponse.data
+                : 0;
+            console.log('专用接口获取逾期数量成功:', overdueBooks);
+          } else {
+            console.warn(
+              '专用接口返回失败，使用计算方式:',
+              overdueResponse.message,
+            );
+            overdueBooks = await this.calculateOverdueBooks();
+          }
+        } catch (error) {
+          console.warn('专用接口调用异常，使用计算方式:', error);
+          overdueBooks = await this.calculateOverdueBooks();
+        }
+
+        // 3. 获取借阅记录并计算其他统计
+        const allRecords = await this.getUserBorrowRecords();
+        console.log('获取到借阅记录数量:', allRecords.length);
+
+        const today = new Date().toLocaleDateString('zh-CN');
+        let borrowedBooks = 0;
+        let todayBorrows = 0;
+
+        allRecords.forEach((record) => {
+          // 借阅中的图书
+          if (record.status === 0 && !record.actualReturnDate) {
+            borrowedBooks++;
+          }
+
+          // 今日借阅
+          if (record.borrowDate) {
+            const borrowDate = new Date(record.borrowDate).toLocaleDateString(
+              'zh-CN',
+            );
+            if (borrowDate === today) {
+              todayBorrows++;
+            }
+          }
         });
 
-        if (recordsResponse.code === 200) {
-          // 先设置基本数据
-          this.recentRecords = this.processBasicRecords(
-            recordsResponse.data || [],
-          );
+        // 4. 设置最终统计结果
+        this.stats = {
+          totalBooks: totalBooks,
+          borrowedBooks: borrowedBooks,
+          todayBorrows: todayBorrows,
+          overdueBooks: overdueBooks,
+        };
 
-          // 异步加载详细信息（不阻塞界面）
-          this.loadRecordDetails();
-        } else {
-          console.warn('获取最近借阅记录失败:', recordsResponse.message);
-          this.recentRecords = [];
-        }
+        console.log('个人统计数据最终结果:', this.stats);
       } catch (error) {
-        console.error('数据加载失败:', error);
-        this.$message.error('数据加载失败: ' + error.message);
-
-        // 设置默认数据
+        console.error('计算个人统计失败:', error);
+        // 设置默认值
         this.stats = {
           totalBooks: 0,
           borrowedBooks: 0,
           todayBorrows: 0,
           overdueBooks: 0,
         };
-        this.recentRecords = [];
-      } finally {
-        this.loading = false;
+        throw error;
       }
     },
 
-    // 处理基本记录数据（同步）
-    processBasicRecords(records) {
-      if (!records || records.length === 0) {
-        return [];
-      }
-
-      return records.map((record) => {
-        return {
-          id: record.id,
-          username: `用户${record.userId}`,
-          bookTitle: `图书${record.bookId}`,
-          borrowDate: record.borrowDate,
-          returnDate: record.returnDate,
-          actualReturnDate: record.actualReturnDate,
-          status: record.status || 0,
-          userId: record.userId,
-          bookId: record.bookId,
-        };
-      });
-    },
-
-    // 异步加载详细信息
-    async loadRecordDetails() {
-      if (this.recentRecords.length === 0) return;
-
+    // 计算逾期图书数量（备用方法）
+    async calculateOverdueBooks() {
       try {
-        const [usersResponse, booksResponse] = await Promise.all([
-          this.getUserList(),
-          this.getBookList(),
-        ]);
+        console.log('使用计算方式获取逾期数量，用户ID:', this.userInfo.id);
 
-        const userMap = new Map();
-        const bookMap = new Map();
-
-        if (usersResponse.code === 200 && Array.isArray(usersResponse.data)) {
-          usersResponse.data.forEach((user) => {
-            userMap.set(user.id, user.username);
-          });
-        }
-
-        if (booksResponse.code === 200 && Array.isArray(booksResponse.data)) {
-          booksResponse.data.forEach((book) => {
-            bookMap.set(book.id, book.title);
-          });
-        }
-
-        // 更新记录
-        this.recentRecords = this.recentRecords.map((record) => ({
-          ...record,
-          username: userMap.get(record.userId) || record.username,
-          bookTitle: bookMap.get(record.bookId) || record.bookTitle,
-        }));
-      } catch (error) {
-        console.error('加载记录详情失败:', error);
-      }
-    },
-
-    // 获取用户列表
-    async getUserList() {
-      try {
-        const response = await request.get('/api/user/list');
-        return response;
-      } catch (error) {
-        console.error('获取用户列表失败:', error);
-        return { code: 500, data: [] };
-      }
-    },
-
-    // 获取图书列表
-    async getBookList() {
-      try {
-        const response = await request.get('/api/books/list');
-        return response;
-      } catch (error) {
-        console.error('获取图书列表失败:', error);
-        return { code: 500, data: [] };
-      }
-    },
-
-    // 加载个人统计数据
-    async loadPersonalStats(systemStats) {
-      try {
-        console.log('开始加载个人统计数据，用户ID:', this.userInfo.id);
-
-        // 前端计算个人统计数据
-        const personalStats = await this.calculatePersonalStats();
-
-        this.stats = {
-          totalBooks: systemStats.totalBooks || 0, // 总藏书量对所有用户可见
-          borrowedBooks: personalStats.borrowedBooks,
-          todayBorrows: personalStats.todayBorrows,
-          overdueBooks: personalStats.overdueBooks,
-        };
-
-        console.log('普通用户个人统计数据加载完成:', this.stats);
-      } catch (error) {
-        console.error('获取个人统计失败:', error);
-        this.stats = {
-          totalBooks: systemStats.totalBooks || 0,
-          borrowedBooks: 0,
-          todayBorrows: 0,
-          overdueBooks: 0,
-        };
-      }
-    },
-
-    // 前端计算个人统计数据
-    async calculatePersonalStats() {
-      try {
-        if (!this.userInfo.id) {
-          console.warn('用户ID不存在，无法计算个人统计数据');
-          return {
-            borrowedBooks: 0,
-            todayBorrows: 0,
-            overdueBooks: 0,
-          };
-        }
-
-        // 获取用户所有借阅记录
-        const allRecords = await this.getPersonalBorrowRecords();
-
+        const allRecords = await this.getUserBorrowRecords();
         const currentDate = new Date();
-        const today = currentDate.toLocaleDateString('zh-CN');
 
-        const personalStats = {
-          borrowedBooks: allRecords.filter(
-            (record) => record.status === 0 && !record.actualReturnDate,
-          ).length,
+        let overdueCount = 0;
+        allRecords.forEach((record) => {
+          if (
+            record.status === 0 &&
+            !record.actualReturnDate &&
+            record.returnDate
+          ) {
+            const returnDate = new Date(record.returnDate);
+            if (returnDate < currentDate) {
+              overdueCount++;
+            }
+          }
+        });
 
-          todayBorrows: allRecords.filter(
-            (record) =>
-              new Date(record.borrowDate).toLocaleDateString('zh-CN') === today,
-          ).length,
-
-          overdueBooks: allRecords.filter(
-            (record) =>
-              record.status === 0 &&
-              !record.actualReturnDate &&
-              new Date(record.returnDate) < currentDate,
-          ).length,
-        };
-
-        console.log('前端计算个人统计数据:', personalStats);
-        return personalStats;
+        console.log('计算得到的逾期数量:', overdueCount);
+        return overdueCount;
       } catch (error) {
-        console.error('前端计算个人统计失败:', error);
-        return {
-          borrowedBooks: 0,
-          todayBorrows: 0,
-          overdueBooks: 0,
-        };
+        console.error('计算逾期图书失败:', error);
+        return 0;
       }
     },
 
-    // 获取个人借阅记录
-    async getPersonalBorrowRecords() {
+    // 获取用户的所有借阅记录
+    async getUserBorrowRecords() {
       try {
         if (!this.userInfo.id) {
-          console.warn('用户ID不存在，无法获取个人借阅记录');
+          console.warn('用户ID不存在，无法获取借阅记录');
           return [];
         }
 
-        // 调用获取用户借阅记录的API
-        const response = await request.get(
-          `/api/borrow/userRecords/${this.userInfo.id}`,
-        );
+        // 使用分页查询获取用户的所有借阅记录
+        const response = await getBorrowRecordsPage({
+          page: 1,
+          size: 1000, // 获取足够多的记录
+          userId: this.userInfo.id, // 关键：只查询当前用户的记录
+        });
+
         if (response.code === 200) {
-          return response.data || [];
+          console.log(
+            '获取用户借阅记录成功，数量:',
+            response.data.records?.length || 0,
+          );
+          return response.data.records || [];
         } else {
-          console.warn('获取个人借阅记录失败:', response.message);
+          console.warn('获取用户借阅记录失败:', response.message);
           return [];
         }
       } catch (error) {
-        console.error('获取个人借阅记录异常:', error);
+        console.error('获取用户借阅记录异常:', error);
         return [];
       }
+    },
+
+    // 加载最近借阅记录
+    async loadRecentRecords() {
+      try {
+        const recordsResponse = await getRecentBorrowRecords({
+          days: 7,
+          limit: 5,
+          userId: this.userInfo.role === 1 ? null : this.userInfo.id, // 管理员看全部，普通用户只看自己的
+        });
+
+        if (recordsResponse.code === 200) {
+          this.recentRecords = recordsResponse.data || [];
+          console.log('最近借阅记录加载成功:', this.recentRecords.length, '条');
+        } else {
+          throw new Error(recordsResponse.message || '获取借阅记录失败');
+        }
+      } catch (error) {
+        console.error('加载最近借阅记录失败:', error);
+        throw error;
+      }
+    },
+
+    setDefaultStats() {
+      this.stats = {
+        totalBooks: 0,
+        borrowedBooks: 0,
+        todayBorrows: 0,
+        overdueBooks: 0,
+      };
     },
 
     handleAction(action) {
@@ -778,27 +683,12 @@ export default {
         return;
       }
 
-      // 检查管理员权限
-      if (action.requiresAdmin && this.userInfo.role !== 1) {
+      if (action.requiresAdmin && !this.isAdmin) {
         this.$message.warning('需要管理员权限才能访问此功能');
         return;
       }
 
-      // 检查路由是否存在，如果不存在则提示
-      const routes = this.$router.options.routes;
-      const routeExists = routes.some((route) => route.path === action.path);
-
-      if (!routeExists) {
-        this.$message.info(`功能开发中：${action.name}`);
-        return;
-      }
-
-      this.$router.push(action.path).catch((err) => {
-        if (err.name !== 'NavigationDuplicated') {
-          console.error('导航错误:', err);
-          this.$message.info(`功能开发中：${action.name}`);
-        }
-      });
+      this.$router.push(action.path);
     },
 
     handleUserCommand(command) {
@@ -812,52 +702,49 @@ export default {
     async handleLogout() {
       try {
         await this.$confirm('确定要退出登录吗？', '提示', {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
           type: 'warning',
         });
 
-        // 调用退出接口
         await logout();
-
-        // 清除本地存储
         localStorage.removeItem('token');
         localStorage.removeItem('userInfo');
+
+        if (this.$store && this.$store.commit) {
+          this.$store.commit('user/CLEAR_USER_INFO');
+        }
 
         this.$message.success('退出成功');
         this.$router.push('/login');
       } catch (error) {
         if (error !== 'cancel') {
-          console.error('退出失败:', error);
-          // 即使API调用失败，也清除本地存储
           localStorage.removeItem('token');
           localStorage.removeItem('userInfo');
+
+          if (this.$store && this.$store.commit) {
+            this.$store.commit('user/CLEAR_USER_INFO');
+          }
+
           this.$router.push('/login');
         }
       }
     },
 
     goToBorrowRecords() {
-      this.$router.push('/my-borrowings');
+      this.$router.push('/borrow-management');
     },
 
     async handleReturnBook(record) {
       try {
-        await this.$confirm(
-          `确定要归还《${record.bookTitle || record.title}》吗？`,
-          '提示',
-          {
-            type: 'warning',
-          },
-        );
+        await this.$confirm(`确定要归还《${record.bookTitle}》吗？`, '提示', {
+          type: 'warning',
+        });
 
         const response = await returnBook(record.id);
-        if (response && response.code === 200) {
+        if (response.code === 200) {
           this.$message.success('归还成功');
-          // 重新加载数据以更新统计信息
-          await this.loadHomeData();
+          await this.loadHomeData(); // 重新加载数据更新统计
         } else {
-          this.$message.error(response?.message || '归还失败');
+          this.$message.error(response.message || '归还失败');
         }
       } catch (error) {
         if (error !== 'cancel') {
@@ -868,21 +755,16 @@ export default {
 
     async handleRenewBook(record) {
       try {
-        await this.$confirm(
-          `确定要续借《${record.bookTitle || record.title}》吗？`,
-          '提示',
-          {
-            type: 'warning',
-          },
-        );
+        await this.$confirm(`确定要续借《${record.bookTitle}》吗？`, '提示', {
+          type: 'warning',
+        });
 
-        const response = await renewBook(record.id, 15); // 默认续借15天
-        if (response && response.code === 200) {
+        const response = await renewBook(record.id, 15);
+        if (response.code === 200) {
           this.$message.success('续借成功');
-          // 重新加载数据以更新统计信息
-          await this.loadHomeData();
+          await this.loadHomeData(); // 重新加载数据更新统计
         } else {
-          this.$message.error(response?.message || '续借失败');
+          this.$message.error(response.message || '续借失败');
         }
       } catch (error) {
         if (error !== 'cancel') {
@@ -897,9 +779,9 @@ export default {
 
     getStatusType(status) {
       const typeMap = {
-        0: 'primary', // 借阅中
-        1: 'success', // 已归还
-        2: 'danger', // 逾期
+        0: 'primary',
+        1: 'success',
+        2: 'danger',
       };
       return typeMap[status] || 'info';
     },

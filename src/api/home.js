@@ -18,6 +18,13 @@ export function getRecentBorrowRecords(params) {
   })
 }
 
+// 获取用户逾期记录数量
+export function getUserOverdueCount(userId) {
+  return request({
+    url: `/api/borrow/userOverdueCount/${userId}`,
+    method: 'get'
+  })
+}
 
 // 归还图书
 export function returnBook(recordId) {

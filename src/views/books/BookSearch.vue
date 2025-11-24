@@ -2,14 +2,11 @@
   <div class="book-search">
     <el-card>
       <!-- 搜索条件 -->
-      <div
-        slot="header"
-        class="search-header"
-      >
+      <div slot="header" class="search-header">
         <span>图书检索</span>
-        <el-button 
-          type="primary" 
-          icon="el-icon-search" 
+        <el-button
+          type="primary"
+          icon="el-icon-search"
           :loading="loading"
           @click="handleSearch"
         >
@@ -18,43 +15,30 @@
       </div>
 
       <!-- 搜索表单 -->
-      <el-form
-        ref="searchForm"
-        :model="searchForm"
-        label-width="80px"
-      >
+      <el-form ref="searchForm" :model="searchForm" label-width="80px">
         <el-row :gutter="20">
           <el-col :span="8">
-            <el-form-item
-              label="图书名称"
-              prop="title"
-            >
-              <el-input 
-                v-model="searchForm.title" 
+            <el-form-item label="图书名称" prop="title">
+              <el-input
+                v-model="searchForm.title"
                 placeholder="请输入图书名称"
                 clearable
               />
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item
-              label="作者"
-              prop="author"
-            >
-              <el-input 
-                v-model="searchForm.author" 
+            <el-form-item label="作者" prop="author">
+              <el-input
+                v-model="searchForm.author"
                 placeholder="请输入作者"
                 clearable
               />
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item
-              label="ISBN"
-              prop="isbn"
-            >
-              <el-input 
-                v-model="searchForm.isbn" 
+            <el-form-item label="ISBN" prop="isbn">
+              <el-input
+                v-model="searchForm.isbn"
                 placeholder="请输入ISBN"
                 clearable
               />
@@ -63,57 +47,42 @@
         </el-row>
         <el-row :gutter="20">
           <el-col :span="8">
-            <el-form-item
-              label="分类"
-              prop="category"
-            >
-              <el-select 
-                v-model="searchForm.category" 
+            <el-form-item label="分类" prop="category">
+              <el-select
+                v-model="searchForm.category"
                 placeholder="请选择分类"
                 clearable
                 style="width: 100%"
                 :loading="categoryLoading"
               >
-                <el-option 
-                  v-for="category in categoryList" 
+                <el-option
+                  v-for="category in categoryList"
                   :key="category.id"
-                  :label="category.name" 
-                  :value="category.name" 
+                  :label="category.name"
+                  :value="category.name"
                 />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item
-              label="出版社"
-              prop="publisher"
-            >
-              <el-input 
-                v-model="searchForm.publisher" 
+            <el-form-item label="出版社" prop="publisher">
+              <el-input
+                v-model="searchForm.publisher"
                 placeholder="请输入出版社"
                 clearable
               />
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item
-              label="状态"
-              prop="status"
-            >
-              <el-select 
-                v-model="searchForm.status" 
+            <el-form-item label="状态" prop="status">
+              <el-select
+                v-model="searchForm.status"
                 placeholder="请选择状态"
                 clearable
                 style="width: 100%"
               >
-                <el-option
-                  label="可借阅"
-                  :value="1"
-                />
-                <el-option
-                  label="不可借阅"
-                  :value="0"
-                />
+                <el-option label="可借阅" :value="1" />
+                <el-option label="不可借阅" :value="0" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -124,53 +93,31 @@
       <div class="search-results">
         <div class="result-header">
           <span>搜索结果 ({{ total }})</span>
-          <el-button 
-            type="text" 
-            :disabled="loading"
-            @click="resetSearch"
-          >
+          <el-button type="text" :disabled="loading" @click="resetSearch">
             重置条件
           </el-button>
         </div>
 
-        <el-table 
-          v-loading="loading" 
-          :data="bookList"
-          empty-text="暂无数据"
-        >
-          <el-table-column
-            prop="cover"
-            label="封面"
-            width="80"
-          >
+        <el-table v-loading="loading" :data="bookList" empty-text="暂无数据">
+          <el-table-column prop="cover" label="封面" width="80">
             <template slot-scope="scope">
-              <el-image 
+              <el-image
                 v-if="scope.row.coverImage || scope.row.cover"
-                :src="scope.row.coverImage || scope.row.cover" 
+                :src="scope.row.coverImage || scope.row.cover"
                 :alt="scope.row.title"
-                style="width: 50px; height: 70px;"
+                style="width: 50px; height: 70px"
                 fit="cover"
               >
-                <div
-                  slot="error"
-                  class="image-slot"
-                >
+                <div slot="error" class="image-slot">
                   <i class="el-icon-picture-outline" />
                 </div>
               </el-image>
-              <div
-                v-else
-                class="image-slot"
-              >
+              <div v-else class="image-slot">
                 <i class="el-icon-picture-outline" />
               </div>
             </template>
           </el-table-column>
-          <el-table-column
-            prop="title"
-            label="图书名称"
-            min-width="200"
-          >
+          <el-table-column prop="title" label="图书名称" min-width="200">
             <template slot-scope="scope">
               <div class="book-title">
                 {{ scope.row.title }}
@@ -180,33 +127,13 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column
-            prop="isbn"
-            label="ISBN"
-            width="150"
-          />
-          <el-table-column
-            prop="category"
-            label="分类"
-            width="120"
-          />
-          <el-table-column
-            prop="publisher"
-            label="出版社"
-            width="150"
-          />
-          <el-table-column
-            prop="publishDate"
-            label="出版日期"
-            width="120"
-          />
-          <el-table-column
-            prop="status"
-            label="状态"
-            width="100"
-          >
+          <el-table-column prop="isbn" label="ISBN" width="150" />
+          <el-table-column prop="category" label="分类" width="120" />
+          <el-table-column prop="publisher" label="出版社" width="150" />
+          <el-table-column prop="publishDate" label="出版日期" width="120" />
+          <el-table-column prop="status" label="状态" width="100">
             <template slot-scope="scope">
-              <el-tag 
+              <el-tag
                 :type="scope.row.status === 1 ? 'success' : 'danger'"
                 size="small"
               >
@@ -214,25 +141,14 @@
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column
-            label="操作"
-            width="120"
-          >
+          <el-table-column label="操作" width="100">
             <template slot-scope="scope">
-              <el-button 
-                type="primary" 
-                size="mini" 
+              <el-button
+                type="primary"
+                size="mini"
                 @click="handleViewDetail(scope.row)"
               >
                 详情
-              </el-button>
-              <el-button 
-                type="success" 
-                size="mini" 
-                :disabled="scope.row.status !== 1 || scope.row.stock === 0"
-                @click="handleBorrow(scope.row)"
-              >
-                借阅
               </el-button>
             </template>
           </el-table-column>
@@ -256,7 +172,7 @@
 </template>
 
 <script>
-import request from '@/utils/request'
+import request from '@/utils/request';
 
 export default {
   name: 'BookSearch',
@@ -270,135 +186,139 @@ export default {
         isbn: '',
         category: '',
         publisher: '',
-        status: ''
+        status: '',
       },
       bookList: [],
       categoryList: [],
       total: 0,
       pagination: {
         currentPage: 1,
-        pageSize: 10
-      }
-    }
+        pageSize: 10,
+      },
+    };
   },
   async mounted() {
-    await this.loadCategories()
-    this.handleSearch()
+    await this.loadCategories();
+    this.handleSearch();
   },
   methods: {
-    // 加载分类数据 - 使用正确的路径
+    // 加载分类数据
     async loadCategories() {
       try {
-        this.categoryLoading = true
-        const res = await request.get('/category/list')
+        this.categoryLoading = true;
+        const res = await request.get('/category/list');
         if (res.code === 200) {
-          this.categoryList = res.data || []
+          this.categoryList = res.data || [];
         } else {
-          console.error('获取分类失败:', res.message)
-          this.categoryList = []
-          this.$message.error('获取分类数据失败')
+          console.error('获取分类失败:', res.message);
+          this.categoryList = [];
+          this.$message.error('获取分类数据失败');
         }
       } catch (error) {
-        console.error('加载分类数据失败:', error)
-        this.categoryList = []
-        this.$message.error('加载分类数据失败')
+        console.error('加载分类数据失败:', error);
+        this.categoryList = [];
+        this.$message.error('加载分类数据失败');
       } finally {
-        this.categoryLoading = false
+        this.categoryLoading = false;
       }
     },
 
-    // 搜索图书 - 使用正确的路径
+    // 修改搜索方法中的状态参数处理
     async handleSearch() {
       try {
-        this.loading = true
-        
+        this.loading = true;
+
         const params = {
           page: this.pagination.currentPage,
-          size: this.pagination.pageSize
-        }
-        
+          size: this.pagination.pageSize,
+        };
+
         // 添加搜索条件
         if (this.searchForm.title) {
-          params.keyword = this.searchForm.title
+          params.keyword = this.searchForm.title;
         }
         if (this.searchForm.author) {
-          params.author = this.searchForm.author
+          params.author = this.searchForm.author;
         }
         if (this.searchForm.isbn) {
-          params.isbn = this.searchForm.isbn
+          params.isbn = this.searchForm.isbn;
         }
         if (this.searchForm.category) {
-          params.category = this.searchForm.category
+          params.category = this.searchForm.category;
         }
         if (this.searchForm.publisher) {
-          params.publisher = this.searchForm.publisher
+          params.publisher = this.searchForm.publisher;
         }
-        if (this.searchForm.status !== '') {
-          params.status = this.searchForm.status
+        // 修复：确保状态参数正确传递
+        if (
+          this.searchForm.status !== '' &&
+          this.searchForm.status !== null &&
+          this.searchForm.status !== undefined
+        ) {
+          // 将字符串转换为数字
+          params.status = Number(this.searchForm.status);
         }
-        
-        console.log('搜索参数:', params)
-        
-        // 使用正确的API路径
-        const res = await request.get('/api/books/page', { params })  // 正确的路径
-        
+
+        console.log('搜索参数:', params);
+
+        const res = await request.get('/api/books/page', { params });
+
         if (res.code === 200) {
-          const pageData = res.data
+          const pageData = res.data;
           if (pageData && pageData.records) {
-            this.bookList = pageData.records
-            this.total = pageData.total || 0
-          } else if (Array.isArray(res.data)) {
-            this.bookList = res.data
-            this.total = this.bookList.length
+            this.bookList = pageData.records;
+            this.total = pageData.total || 0;
           } else {
-            this.bookList = []
-            this.total = 0
+            this.bookList = [];
+            this.total = 0;
           }
-          
+
           if (this.bookList.length === 0) {
-            this.$message.info('没有找到符合条件的图书')
+            this.$message.info('没有找到符合条件的图书');
           } else {
-            this.$message.success(`找到 ${this.total} 本图书`)
+            this.$message.success(`找到 ${this.total} 本图书`);
           }
         } else {
-          this.$message.error(res.message || '搜索失败')
-          this.bookList = []
-          this.total = 0
+          this.$message.error(res.message || '搜索失败');
+          this.bookList = [];
+          this.total = 0;
         }
       } catch (error) {
-        console.error('搜索失败:', error)
-        this.$message.error('搜索失败，请检查网络连接')
-        this.bookList = []
-        this.total = 0
+        console.error('搜索失败:', error);
+        this.$message.error('搜索失败，请检查网络连接');
+        this.bookList = [];
+        this.total = 0;
       } finally {
-        this.loading = false
+        this.loading = false;
       }
     },
 
-    // 借阅图书 - 使用正确的路径
-    async handleBorrow(row) {
-      try {
-        await this.$confirm(`确定要借阅《${row.title}》吗？`, '提示', {
-          type: 'warning'
-        })
+    // 状态值标准化方法
+    normalizeStatus(status) {
+      if (status === null || status === undefined) return 0;
 
-        // 调用借阅API - 使用正确的路径
-        const res = await request.post(`/api/books/borrow/${row.id}`)  // 正确的路径
-        
-        if (res.code === 200) {
-          this.$message.success('借阅成功！')
-          this.handleSearch()
+      // 如果状态是字符串，转换为数字
+      if (typeof status === 'string') {
+        if (
+          status === '1' ||
+          status.toLowerCase() === 'true' ||
+          status.toLowerCase() === 'available'
+        ) {
+          return 1;
         } else {
-          this.$message.error(res.message || '借阅失败')
-        }
-      } catch (error) {
-        if (error !== 'cancel') {
-          this.$message.error('借阅失败')
+          return 0;
         }
       }
+
+      // 如果状态是布尔值，转换为数字
+      if (typeof status === 'boolean') {
+        return status ? 1 : 0;
+      }
+
+      // 如果状态是数字，确保是 0 或 1
+      return Number(status) === 1 ? 1 : 0;
     },
 
-    // 其他方法保持不变...
     resetSearch() {
       this.searchForm = {
         title: '',
@@ -406,28 +326,28 @@ export default {
         isbn: '',
         category: '',
         publisher: '',
-        status: ''
-      }
-      this.pagination.currentPage = 1
-      this.handleSearch()
+        status: '',
+      };
+      this.pagination.currentPage = 1;
+      this.handleSearch();
     },
 
     handleSizeChange(size) {
-      this.pagination.pageSize = size
-      this.pagination.currentPage = 1
-      this.handleSearch()
+      this.pagination.pageSize = size;
+      this.pagination.currentPage = 1;
+      this.handleSearch();
     },
 
     handleCurrentChange(page) {
-      this.pagination.currentPage = page
-      this.handleSearch()
+      this.pagination.currentPage = page;
+      this.handleSearch();
     },
 
     handleViewDetail(row) {
-      this.$router.push(`/books/${row.id}`)
-    }
-  }
-}
+      this.$router.push(`/books/${row.id}`);
+    },
+  },
+};
 </script>
 
 <style scoped>
@@ -489,13 +409,13 @@ export default {
   .book-search {
     padding: 10px;
   }
-  
+
   .search-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
   }
-  
+
   .el-col {
     margin-bottom: 10px;
   }
