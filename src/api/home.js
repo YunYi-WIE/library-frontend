@@ -9,7 +9,7 @@ export function getHomeStats() {
   })
 }
 
-// 获取最近借阅记录
+// 获取最近借阅记录 - 修改为支持权限区分
 export function getRecentBorrowRecords(params) {
   return request({
     url: '/api/borrow/records/recent',

@@ -202,6 +202,17 @@ export default {
     this.handleSearch();
   },
   methods: {
+    // 在methods中添加状态验证方法
+    validateStatusValue(status) {
+      if (status === null || status === undefined || status === '') {
+        return null;
+      }
+
+      // 确保是数字类型
+      const numStatus = Number(status);
+      return isNaN(numStatus) ? null : numStatus;
+    },
+
     // 加载分类数据
     async loadCategories() {
       try {
@@ -223,43 +234,35 @@ export default {
       }
     },
 
-    // 修改搜索方法中的状态参数处理
+    // 搜索
     async handleSearch() {
       try {
         this.loading = true;
 
+        // 构建统一的搜索参数
         const params = {
           page: this.pagination.currentPage,
           size: this.pagination.pageSize,
         };
 
         // 添加搜索条件
-        if (this.searchForm.title) {
-          params.keyword = this.searchForm.title;
-        }
-        if (this.searchForm.author) {
-          params.author = this.searchForm.author;
-        }
-        if (this.searchForm.isbn) {
-          params.isbn = this.searchForm.isbn;
-        }
-        if (this.searchForm.category) {
+        if (this.searchForm.title) params.title = this.searchForm.title;
+        if (this.searchForm.author) params.author = this.searchForm.author;
+        if (this.searchForm.isbn) params.isbn = this.searchForm.isbn;
+        if (this.searchForm.category)
           params.category = this.searchForm.category;
-        }
-        if (this.searchForm.publisher) {
+        if (this.searchForm.publisher)
           params.publisher = this.searchForm.publisher;
-        }
-        // 修复：确保状态参数正确传递
-        if (
-          this.searchForm.status !== '' &&
-          this.searchForm.status !== null &&
-          this.searchForm.status !== undefined
-        ) {
-          // 将字符串转换为数字
-          params.status = Number(this.searchForm.status);
+
+        // 使用验证后的状态值
+        const validatedStatus = this.validateStatusValue(
+          this.searchForm.status,
+        );
+        if (validatedStatus !== null) {
+          params.status = validatedStatus;
         }
 
-        console.log('搜索参数:', params);
+        console.log('验证后的参数:', params);
 
         const res = await request.get('/api/books/page', { params });
 
@@ -268,15 +271,17 @@ export default {
           if (pageData && pageData.records) {
             this.bookList = pageData.records;
             this.total = pageData.total || 0;
+
+            // 显示搜索结果的提示信息
+            if (this.bookList.length === 0) {
+              this.$message.info('没有找到符合条件的图书');
+            } else {
+              this.$message.success(`找到 ${this.total} 本图书`);
+            }
           } else {
             this.bookList = [];
             this.total = 0;
-          }
-
-          if (this.bookList.length === 0) {
             this.$message.info('没有找到符合条件的图书');
-          } else {
-            this.$message.success(`找到 ${this.total} 本图书`);
           }
         } else {
           this.$message.error(res.message || '搜索失败');

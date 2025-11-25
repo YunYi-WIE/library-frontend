@@ -111,3 +111,29 @@ export function getAvailableBooks(params) {
     params
   })
 }
+
+export function saveBookDetail(data) {
+  return request({
+    url: '/bookDetail/save',
+    method: 'post',
+    data
+  })
+}
+
+// 检查ISBN是否已存在 - 修正API路径
+export function checkIsbnExists(isbn) {
+  return request({
+    url: '/api/books/checkIsbn', // 确保路径正确
+    method: 'get',
+    params: { isbn }
+  })
+}
+
+// 根据ISBN查询图书信息
+export function getBookByIsbn(isbn) {
+  return request({
+    url: '/api/books/byIsbn',
+    method: 'get',
+    params: { isbn }
+  })
+}

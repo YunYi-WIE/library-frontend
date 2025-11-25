@@ -1,47 +1,85 @@
-// store/modules/user.js
-import { login } from '@/api/user' // 添加导入
+// src/store/modules/user.js
+import { login as loginApi } from '@/api/user'; // 导入API函数
+import { removeToken } from '@/utils/auth'; // 只导入需要的 removeToken
+
+const getSafeJSON = (key) => {
+  try {
+    const item = localStorage.getItem(key);
+    return item && item !== 'undefined' && item !== 'null'
+      ? JSON.parse(item)
+      : null;
+  } catch (error) {
+    console.error(`解析 ${key} 失败:`, error);
+    localStorage.removeItem(key);
+    return null;
+  }
+};
 
 const state = {
-  userInfo: null,
-  token: localStorage.getItem('token') || null
-}
+  token: localStorage.getItem('token') || '',
+  userInfo: getSafeJSON('userInfo') || {},
+};
 
 const mutations = {
-  SET_USER_INFO(state, userInfo) {
-    state.userInfo = userInfo
+  SET_TOKEN: (state, token) => {
+    state.token = token;
+    localStorage.setItem('token', token);
   },
-  SET_TOKEN(state, token) {
-    state.token = token
-    localStorage.setItem('token', token)
+  SET_USER_INFO: (state, userInfo) => {
+    state.userInfo = userInfo;
+    localStorage.setItem('userInfo', JSON.stringify(userInfo));
   },
-  CLEAR_USER(state) {
-    state.userInfo = null
-    state.token = null
-    localStorage.removeItem('token')
-    localStorage.removeItem('userInfo')
-  }
-}
+  CLEAR_USER_INFO: (state) => {
+    state.token = '';
+    state.userInfo = {};
+    localStorage.removeItem('token');
+    localStorage.removeItem('userInfo');
+    removeToken();
+  },
+};
 
 const actions = {
-  async login({ commit }, loginData) {
-    try {
-      const response = await login(loginData)
-      if (response.code === 200) {
-        commit('SET_TOKEN', response.data.token)
-        commit('SET_USER_INFO', response.data.userInfo)
-        localStorage.setItem('userInfo', JSON.stringify(response.data.userInfo))
-        return Promise.resolve(response)
-      }
-    } catch (error) {
-      return Promise.reject(error)
-    }
-  }
-}
+  // 登录action
+  login({ commit }, loginForm) {
+    return new Promise((resolve, reject) => {
+      loginApi(loginForm)
+        .then((response) => {
+          const { data } = response;
+          commit('SET_TOKEN', data.token);
+          commit('SET_USER_INFO', data.user);
+          resolve(data);
+        })
+        .catch((error) => {
+          reject(error);
+        });
+    });
+  },
 
-// 添加导出
+  // 退出登录action
+  logout({ commit }) {
+    return new Promise((resolve) => {
+      commit('CLEAR_USER_INFO');
+      resolve();
+    });
+  },
+
+  // 更新用户信息
+  updateUserInfo({ commit }, userInfo) {
+    commit('SET_USER_INFO', userInfo);
+  },
+};
+
+const getters = {
+  token: (state) => state.token,
+  userInfo: (state) => state.userInfo,
+  isLoggedIn: (state) => !!state.token,
+  isAdmin: (state) => state.userInfo && state.userInfo.role === 1,
+};
+
 export default {
   namespaced: true,
   state,
   mutations,
-  actions
-}
+  actions,
+  getters,
+};

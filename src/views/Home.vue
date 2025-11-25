@@ -205,27 +205,34 @@
             <!-- 管理员显示读者姓名 -->
             <el-table-column
               v-if="userInfo.role === 1"
-              prop="username"
               label="借阅人"
               width="120"
-            ></el-table-column>
+            >
+              <template slot-scope="scope">
+                {{ getReaderName(scope.row) }}
+              </template>
+            </el-table-column>
 
-            <el-table-column
-              prop="bookTitle"
-              label="图书名称"
-              min-width="200"
-            ></el-table-column>
-            <el-table-column prop="borrowDate" label="借阅日期" width="120">
+            <!-- 图书名称 -->
+            <el-table-column label="图书名称" min-width="200">
+              <template slot-scope="scope">
+                <span class="book-title-text">
+                  {{ getBookTitle(scope.row) }}
+                </span>
+              </template>
+            </el-table-column>
+
+            <el-table-column label="借阅日期" width="120">
               <template slot-scope="scope">
                 {{ formatDate(scope.row.borrowDate) }}
               </template>
             </el-table-column>
-            <el-table-column prop="returnDate" label="应还日期" width="120">
+            <el-table-column label="应还日期" width="120">
               <template slot-scope="scope">
                 {{ formatDate(scope.row.returnDate) }}
               </template>
             </el-table-column>
-            <el-table-column prop="status" label="状态" width="100">
+            <el-table-column label="状态" width="100">
               <template slot-scope="scope">
                 <el-tag :type="getStatusType(scope.row.status)" size="small">
                   {{ getStatusText(scope.row.status) }}
@@ -234,28 +241,29 @@
             </el-table-column>
             <el-table-column label="操作" width="120">
               <template slot-scope="scope">
-                <el-button
-                  v-if="scope.row.status === 0 && userInfo.role !== 1"
-                  type="text"
-                  size="mini"
-                  @click="handleReturnBook(scope.row)"
-                >
-                  归还
-                </el-button>
-                <el-button
-                  v-if="scope.row.status === 0 && userInfo.role !== 1"
-                  type="text"
-                  size="mini"
-                  @click="handleRenewBook(scope.row)"
-                >
-                  续借
-                </el-button>
-                <span
-                  v-if="scope.row.status !== 0"
-                  style="color: #909399; font-size: 12px"
-                >
-                  无操作
-                </span>
+                <div class="action-buttons">
+                  <el-button
+                    v-if="scope.row.status === 0"
+                    type="text"
+                    size="mini"
+                    @click="handleReturnBook(scope.row)"
+                    :disabled="!canOperateRecord(scope.row)"
+                  >
+                    归还
+                  </el-button>
+                  <el-button
+                    v-if="scope.row.status === 0"
+                    type="text"
+                    size="mini"
+                    @click="handleRenewBook(scope.row)"
+                    :disabled="!canOperateRecord(scope.row)"
+                  >
+                    续借
+                  </el-button>
+                  <span v-if="scope.row.status !== 0" class="no-action">
+                    无操作
+                  </span>
+                </div>
               </template>
             </el-table-column>
           </el-table>
@@ -288,13 +296,11 @@
 <script>
 import {
   getHomeStats,
-  getRecentBorrowRecords,
   returnBook,
   renewBook,
   getUserOverdueCount,
 } from '@/api/home';
-import { getBorrowRecordsPage } from '@/api/borrow'; // 从正确的路径导入
-import { logout } from '@/api/user';
+import { getBorrowRecordsPage } from '@/api/borrow';
 
 export default {
   name: 'LibraryHome',
@@ -445,7 +451,7 @@ export default {
           await this.loadPersonalStats();
         }
 
-        await this.loadRecentRecords();
+        await this.loadRecentRecords(); // 使用统一的最近借阅记录加载方法
       } catch (error) {
         console.error('数据加载失败:', error);
         this.setDefaultStats();
@@ -485,7 +491,6 @@ export default {
           return;
         }
 
-        // 使用分页查询API获取用户的借阅记录
         await this.calculatePersonalStats();
       } catch (error) {
         console.error('加载个人统计失败:', error);
@@ -493,7 +498,7 @@ export default {
       }
     },
 
-    // 计算个人统计数据（完整修复版）
+    // 计算个人统计数据
     async calculatePersonalStats() {
       try {
         console.log('开始计算个人统计数据...');
@@ -520,7 +525,6 @@ export default {
           console.log('逾期数量接口响应:', overdueResponse);
 
           if (overdueResponse.code === 200) {
-            // 关键修复：确保提取的是 data 字段的值
             overdueBooks =
               typeof overdueResponse.data === 'number'
                 ? overdueResponse.data
@@ -574,7 +578,6 @@ export default {
         console.log('个人统计数据最终结果:', this.stats);
       } catch (error) {
         console.error('计算个人统计失败:', error);
-        // 设置默认值
         this.stats = {
           totalBooks: 0,
           borrowedBooks: 0,
@@ -623,11 +626,10 @@ export default {
           return [];
         }
 
-        // 使用分页查询获取用户的所有借阅记录
         const response = await getBorrowRecordsPage({
           page: 1,
-          size: 1000, // 获取足够多的记录
-          userId: this.userInfo.id, // 关键：只查询当前用户的记录
+          size: 1000,
+          userId: this.userInfo.id,
         });
 
         if (response.code === 200) {
@@ -646,25 +648,103 @@ export default {
       }
     },
 
-    // 加载最近借阅记录
+    // 加载最近借阅记录 - 使用与借阅管理相同的API
     async loadRecentRecords() {
       try {
-        const recordsResponse = await getRecentBorrowRecords({
-          days: 7,
-          limit: 5,
-          userId: this.userInfo.role === 1 ? null : this.userInfo.id, // 管理员看全部，普通用户只看自己的
-        });
+        console.log(
+          '开始加载最近借阅记录，用户角色:',
+          this.userInfo.role === 1 ? '管理员' : '普通用户',
+        );
 
-        if (recordsResponse.code === 200) {
-          this.recentRecords = recordsResponse.data || [];
-          console.log('最近借阅记录加载成功:', this.recentRecords.length, '条');
+        const params = {
+          page: 1,
+          size: 10, // 获取最近10条记录
+          sortField: 'borrowDate',
+          sortOrder: 'desc', // 按借阅日期倒序排列
+        };
+
+        // 权限控制：普通用户只显示自己的记录，管理员显示所有记录
+        if (
+          !this.isAdmin &&
+          this.userInfo.id &&
+          this.userInfo.id !== 'unknown'
+        ) {
+          params.userId = this.userInfo.id;
+          console.log('普通用户模式，查询用户ID:', this.userInfo.id);
         } else {
-          throw new Error(recordsResponse.message || '获取借阅记录失败');
+          console.log('管理员模式，查询所有数据');
+        }
+
+        const response = await getBorrowRecordsPage(params);
+        if (response.code === 200) {
+          // 获取最近10条记录
+          this.recentRecords = response.data.records?.slice(0, 10) || [];
+          console.log(
+            '最近借阅记录加载成功，数量:',
+            this.recentRecords.length,
+            '条',
+          );
+
+          // 调试信息
+          if (this.recentRecords.length > 0) {
+            console.log('第一条记录详情:', this.recentRecords[0]);
+          }
+        } else {
+          console.error('获取最近借阅记录失败:', response.message);
+          this.recentRecords = [];
+          this.$message.error('获取最近借阅记录失败');
         }
       } catch (error) {
         console.error('加载最近借阅记录失败:', error);
-        throw error;
+        this.recentRecords = [];
+        this.$message.error('加载最近借阅记录失败');
       }
+    },
+
+    // 获取图书名称
+    getBookTitle(record) {
+      // 优先从book对象中获取图书名称
+      if (record.book && record.book.title) {
+        return record.book.title;
+      }
+      if (record.book && record.book.bookName) {
+        return record.book.bookName;
+      }
+      // 备用方案：直接字段
+      if (record.bookTitle) return record.bookTitle;
+      if (record.title) return record.title;
+      if (record.bookName) return record.bookName;
+
+      console.warn('无法获取图书名称，记录详情:', record);
+      return '未知图书';
+    },
+
+    // 获取读者姓名
+    getReaderName(record) {
+      // 优先从直接字段获取
+      if (record.userName) {
+        return record.userName;
+      }
+      if (record.readerName) {
+        return record.readerName;
+      }
+      if (record.username) {
+        return record.username;
+      }
+      if (record.realName) {
+        return record.realName;
+      }
+
+      // 其次从user对象中获取
+      if (record.user && record.user.realName) {
+        return record.user.realName;
+      }
+      if (record.user && record.user.username) {
+        return record.user.username;
+      }
+
+      console.warn('无法获取读者姓名，记录详情:', record);
+      return '未知用户';
     },
 
     setDefaultStats() {
@@ -674,6 +754,16 @@ export default {
         todayBorrows: 0,
         overdueBooks: 0,
       };
+    },
+
+    // 检查操作权限
+    canOperateRecord(record) {
+      if (this.isAdmin) return true; // 管理员可以操作所有记录
+      // 检查用户ID是否匹配
+      if (record.userId) return record.userId === this.userInfo.id;
+      if (record.user && record.user.id)
+        return record.user.id === this.userInfo.id;
+      return false;
     },
 
     handleAction(action) {
@@ -701,31 +791,50 @@ export default {
 
     async handleLogout() {
       try {
+        // 确认对话框
         await this.$confirm('确定要退出登录吗？', '提示', {
           type: 'warning',
         });
 
-        await logout();
-        localStorage.removeItem('token');
-        localStorage.removeItem('userInfo');
+        console.log('开始执行前端退出登录');
 
-        if (this.$store && this.$store.commit) {
-          this.$store.commit('user/CLEAR_USER_INFO');
-        }
+        // 1. 清除本地存储
+        const authItems = ['token', 'userInfo', 'user', 'vuex'];
+        authItems.forEach((item) => {
+          localStorage.removeItem(item);
+          sessionStorage.removeItem(item);
+        });
 
-        this.$message.success('退出成功');
-        this.$router.push('/login');
-      } catch (error) {
-        if (error !== 'cancel') {
-          localStorage.removeItem('token');
-          localStorage.removeItem('userInfo');
-
-          if (this.$store && this.$store.commit) {
-            this.$store.commit('user/CLEAR_USER_INFO');
+        // 2. 清除Vuex状态（如果存在）
+        if (this.$store) {
+          const mutations = ['user/CLEAR_USER_INFO', 'CLEAR_USER_INFO'];
+          for (const mutation of mutations) {
+            if (this.$store._mutations[mutation]) {
+              this.$store.commit(mutation);
+              break;
+            }
           }
-
-          this.$router.push('/login');
         }
+
+        // 3. 显示成功消息
+        this.$message.success('退出成功');
+
+        // 4. 跳转到登录页
+        setTimeout(() => {
+          this.$router.replace('/login').catch(() => {
+            window.location.href = '/login';
+          });
+        }, 300);
+      } catch (error) {
+        // 用户点击取消，不做任何操作
+        if (error === 'cancel') {
+          return;
+        }
+
+        // 其他错误，执行强制退出
+        console.error('退出登录错误:', error);
+        localStorage.clear();
+        window.location.href = '/login';
       }
     },
 
@@ -735,9 +844,19 @@ export default {
 
     async handleReturnBook(record) {
       try {
-        await this.$confirm(`确定要归还《${record.bookTitle}》吗？`, '提示', {
-          type: 'warning',
-        });
+        // 权限检查：普通用户只能操作自己的记录
+        if (!this.canOperateRecord(record)) {
+          this.$message.warning('您只能操作自己的借阅记录');
+          return;
+        }
+
+        await this.$confirm(
+          `确定要归还《${this.getBookTitle(record)}》吗？`,
+          '提示',
+          {
+            type: 'warning',
+          },
+        );
 
         const response = await returnBook(record.id);
         if (response.code === 200) {
@@ -755,9 +874,19 @@ export default {
 
     async handleRenewBook(record) {
       try {
-        await this.$confirm(`确定要续借《${record.bookTitle}》吗？`, '提示', {
-          type: 'warning',
-        });
+        // 权限检查：普通用户只能操作自己的记录
+        if (!this.canOperateRecord(record)) {
+          this.$message.warning('您只能操作自己的借阅记录');
+          return;
+        }
+
+        await this.$confirm(
+          `确定要续借《${this.getBookTitle(record)}》吗？`,
+          '提示',
+          {
+            type: 'warning',
+          },
+        );
 
         const response = await renewBook(record.id, 15);
         if (response.code === 200) {

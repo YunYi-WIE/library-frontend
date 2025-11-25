@@ -2,18 +2,15 @@
   <div class="login-container">
     <div class="login-form">
       <el-card class="login-card">
-        <div
-          slot="header"
-          class="login-header"
-        >
+        <div slot="header" class="login-header">
           <h2>图书馆管理系统</h2>
           <p>请登录您的账户</p>
         </div>
-        
-        <el-form 
-          ref="loginForm" 
-          :model="loginForm" 
-          :rules="loginRules" 
+
+        <el-form
+          ref="loginForm"
+          :model="loginForm"
+          :rules="loginRules"
           size="large"
           @submit.native.prevent="handleLogin"
         >
@@ -25,7 +22,7 @@
               clearable
             />
           </el-form-item>
-          
+
           <el-form-item prop="password">
             <el-input
               v-model="loginForm.password"
@@ -36,11 +33,11 @@
               show-password
             />
           </el-form-item>
-          
+
           <el-form-item>
-            <el-button 
-              type="primary" 
-              style="width: 100%" 
+            <el-button
+              type="primary"
+              style="width: 100%"
               size="large"
               :loading="loading"
               @click="handleLogin"
@@ -49,12 +46,9 @@
             </el-button>
           </el-form-item>
         </el-form>
-        
+
         <div class="login-footer">
-          <el-button
-            type="text"
-            @click="showRegister = true"
-          >
+          <el-button type="text" @click="showRegister = true">
             还没有账户？立即注册
           </el-button>
         </div>
@@ -68,9 +62,9 @@
       width="400px"
       :before-close="handleCloseRegister"
     >
-      <el-form 
-        ref="registerForm" 
-        :model="registerForm" 
+      <el-form
+        ref="registerForm"
+        :model="registerForm"
         :rules="registerRules"
         size="large"
       >
@@ -82,7 +76,7 @@
             clearable
           />
         </el-form-item>
-        
+
         <el-form-item prop="password">
           <el-input
             v-model="registerForm.password"
@@ -93,7 +87,7 @@
             show-password
           />
         </el-form-item>
-        
+
         <el-form-item prop="confirmPassword">
           <el-input
             v-model="registerForm.confirmPassword"
@@ -104,7 +98,7 @@
             show-password
           />
         </el-form-item>
-        
+
         <el-form-item prop="realName">
           <el-input
             v-model="registerForm.realName"
@@ -113,7 +107,7 @@
             clearable
           />
         </el-form-item>
-        
+
         <el-form-item prop="phone">
           <el-input
             v-model="registerForm.phone"
@@ -122,7 +116,7 @@
             clearable
           />
         </el-form-item>
-        
+
         <el-form-item prop="email">
           <el-input
             v-model="registerForm.email"
@@ -132,11 +126,9 @@
           />
         </el-form-item>
       </el-form>
-      
+
       <div slot="footer">
-        <el-button @click="handleCloseRegister">
-          取消
-        </el-button>
+        <el-button @click="handleCloseRegister"> 取消 </el-button>
         <el-button
           type="primary"
           :loading="registerLoading"
@@ -150,26 +142,26 @@
 </template>
 
 <script>
-import { login, register } from '@/api/user'
+import { login, register } from '@/api/user';
 
 export default {
   name: 'Login',
   data() {
     const validatePassword = (rule, value, callback) => {
       if (value !== this.registerForm.password) {
-        callback(new Error('两次输入密码不一致'))
+        callback(new Error('两次输入密码不一致'));
       } else {
-        callback()
+        callback();
       }
-    }
-    
+    };
+
     return {
       loading: false,
       showRegister: false,
       registerLoading: false,
       loginForm: {
         username: '',
-        password: ''
+        password: '',
       },
       registerForm: {
         username: '',
@@ -177,146 +169,188 @@ export default {
         confirmPassword: '',
         realName: '',
         phone: '',
-        email: ''
+        email: '',
       },
       loginRules: {
         username: [
           { required: true, message: '请输入用户名', trigger: 'blur' },
-          { min: 3, max: 20, message: '用户名长度在 3 到 20 个字符', trigger: 'blur' }
+          {
+            min: 3,
+            max: 20,
+            message: '用户名长度在 3 到 20 个字符',
+            trigger: 'blur',
+          },
         ],
         password: [
           { required: true, message: '请输入密码', trigger: 'blur' },
-          { min: 6, max: 20, message: '密码长度在 6 到 20 个字符', trigger: 'blur' }
-        ]
+          {
+            min: 6,
+            max: 20,
+            message: '密码长度在 6 到 20 个字符',
+            trigger: 'blur',
+          },
+        ],
       },
       registerRules: {
         username: [
           { required: true, message: '请输入用户名', trigger: 'blur' },
-          { min: 3, max: 20, message: '用户名长度在 3 到 20 个字符', trigger: 'blur' }
+          {
+            min: 3,
+            max: 20,
+            message: '用户名长度在 3 到 20 个字符',
+            trigger: 'blur',
+          },
         ],
         password: [
           { required: true, message: '请输入密码', trigger: 'blur' },
-          { min: 6, max: 20, message: '密码长度在 6 到 20 个字符', trigger: 'blur' }
+          {
+            min: 6,
+            max: 20,
+            message: '密码长度在 6 到 20 个字符',
+            trigger: 'blur',
+          },
         ],
         confirmPassword: [
           { required: true, message: '请确认密码', trigger: 'blur' },
-          { validator: validatePassword, trigger: 'blur' }
+          { validator: validatePassword, trigger: 'blur' },
         ],
         realName: [
-          { required: true, message: '请输入真实姓名', trigger: 'blur' }
+          { required: true, message: '请输入真实姓名', trigger: 'blur' },
         ],
         phone: [
           { required: true, message: '请输入手机号', trigger: 'blur' },
-          { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+          {
+            pattern: /^1[3-9]\d{9}$/,
+            message: '请输入正确的手机号',
+            trigger: 'blur',
+          },
         ],
         email: [
           { required: true, message: '请输入邮箱', trigger: 'blur' },
-          { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' }
-        ]
-      }
-    }
+          { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' },
+        ],
+      },
+    };
   },
-  
+
   mounted() {
-    this.checkLoginStatus()
+    this.checkLoginStatus();
   },
-  
+
   methods: {
     checkLoginStatus() {
-      const token = localStorage.getItem('token')
+      const token = localStorage.getItem('token');
       if (token) {
-        this.$router.push('/')
+        this.$router.push('/');
       }
     },
-    
+
     async handleLogin() {
-  try {
-    const valid = await this.$refs.loginForm.validate()
-    if (!valid) return
-    
-    this.loading = true
-    
-    console.log('开始登录请求...')
-    const response = await login(this.loginForm)
-    console.log('登录响应:', response)
-    
-    // 检查响应结构 - 修复这里的逻辑
-    if (response && response.code === 200) {
-      const userData = response.data // 直接使用 response.data
-      console.log('登录成功数据:', userData)
-      
-      // 保存token和用户信息
-      if (userData.token) {
-        localStorage.setItem('token', userData.token)
-        console.log('Token已保存:', userData.token)
-      }
-      
-      if (userData.user) {
-        localStorage.setItem('userInfo', JSON.stringify(userData.user))
-        console.log('用户信息已保存:', userData.user)
-      }
-      
-      this.$message.success('登录成功！')
-      
-      // 跳转到首页或重定向页面
-      const redirect = this.$route.query.redirect || '/'
-      console.log('跳转到:', redirect)
-      this.$router.push(redirect)
-    } else {
-      console.error('登录失败，响应码:', response?.code)
-      this.$message.error(response?.message || '登录失败')
-    }
-  } catch (error) {
-    console.error('登录异常:', error)
-    this.$message.error('登录失败，请检查网络连接')
-  } finally {
-    this.loading = false
-  }
-},
-    
-    async handleRegister() {
       try {
-        const valid = await this.$refs.registerForm.validate()
-        if (!valid) return
-        
-        this.registerLoading = true
-        
-        // 注册后自动登录
-        const response = await register(this.registerForm)
-        
-        if (response.data && response.data.code === 200) {
-          const userData = response.data.data
+        const valid = await this.$refs.loginForm.validate();
+        if (!valid) return;
+
+        this.loading = true;
+        console.log('开始登录请求...');
+
+        const response = await login(this.loginForm);
+        console.log('登录响应:', response);
+
+        if (response && response.code === 200) {
+          const userData = response.data;
+          console.log('登录成功数据:', userData);
+
+          if (userData.token) {
+            localStorage.setItem('token', userData.token);
+            console.log('Token已保存:', userData.token);
+          }
+
+          if (userData.user) {
+            localStorage.setItem('userInfo', JSON.stringify(userData.user));
+            console.log('用户信息已保存:', userData.user);
+            
+            // 同步到Vuex store
+            if (this.$store) {
+              try {
+                this.$store.commit('user/SET_USER_INFO', userData.user);
+                this.$store.commit('user/SET_TOKEN', userData.token);
+                console.log('✅ 用户信息已同步到Vuex');
+              } catch (error) {
+                console.warn('Vuex同步失败，使用fallback方案:', error);
+              }
+            }
+          }
+
+          this.$message.success('登录成功！');
+
+          const redirect = this.$route.query.redirect || '/';
+          console.log('跳转到:', redirect);
           
-          localStorage.setItem('token', userData.token)
-          localStorage.setItem('userInfo', JSON.stringify(userData.user))
-          
-          this.$message.success('注册并登录成功！')
-          this.showRegister = false
-          this.resetRegisterForm()
-          
-          const redirect = this.$route.query.redirect || '/'
-          this.$router.push(redirect)
+          // 添加延迟确保状态同步完成
+          setTimeout(() => {
+            this.$router.push(redirect);
+          }, 100);
         } else {
-          this.$message.error(response.data?.message || '注册失败')
+          // 直接使用后端返回的错误消息
+          const errorMessage = response?.message || '登录失败';
+          console.error('登录失败:', errorMessage);
+          this.$message.error(errorMessage);
         }
       } catch (error) {
-        console.error('注册失败:', error)
-        this.$message.error('注册失败')
+        // 只在catch块中处理非业务错误
+        if (error.message && !error.message.includes('用户名或密码错误')) {
+          console.error('登录异常:', error);
+          this.$message.error('登录失败，请检查网络连接');
+        }
+        // 如果是"用户名或密码错误"，已经在else块中处理了，这里不再重复显示
       } finally {
-        this.registerLoading = false
+        this.loading = false;
       }
     },
-    
-    handleCloseRegister() {
-      this.showRegister = false
-      this.resetRegisterForm()
+
+    async handleRegister() {
+      try {
+        const valid = await this.$refs.registerForm.validate();
+        if (!valid) return;
+
+        this.registerLoading = true;
+
+        // 注册后自动登录
+        const response = await register(this.registerForm);
+
+        if (response.data && response.data.code === 200) {
+          const userData = response.data.data;
+
+          localStorage.setItem('token', userData.token);
+          localStorage.setItem('userInfo', JSON.stringify(userData.user));
+
+          this.$message.success('注册并登录成功！');
+          this.showRegister = false;
+          this.resetRegisterForm();
+
+          const redirect = this.$route.query.redirect || '/';
+          this.$router.push(redirect);
+        } else {
+          this.$message.error(response.data?.message || '注册失败');
+        }
+      } catch (error) {
+        console.error('注册失败:', error);
+        this.$message.error('注册失败');
+      } finally {
+        this.registerLoading = false;
+      }
     },
-    
+
+    handleCloseRegister() {
+      this.showRegister = false;
+      this.resetRegisterForm();
+    },
+
     resetRegisterForm() {
-      this.$refs.registerForm?.resetFields()
-    }
-  }
-}
+      this.$refs.registerForm?.resetFields();
+    },
+  },
+};
 </script>
 
 <style scoped>

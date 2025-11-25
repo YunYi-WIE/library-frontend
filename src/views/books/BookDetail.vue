@@ -6,7 +6,7 @@
           <el-breadcrumb-item :to="{ path: '/' }">
             首页
           </el-breadcrumb-item>
-          <el-breadcrumb-item :to="{ path: '/books' }">
+          <el-breadcrumb-item :to="{ path: '/books/search' }">
             图书列表
           </el-breadcrumb-item>
           <el-breadcrumb-item v-if="book && book.id">
@@ -64,10 +64,7 @@
           </div>
         </div>
         
-        <span
-          slot="footer"
-          class="dialog-footer"
-        >
+        <span slot="footer" class="dialog-footer">
           <el-button
             :disabled="borrowing"
             @click="handleCancelBorrow"
@@ -83,31 +80,19 @@
         </span>
       </el-dialog>
 
-      <div
-        v-if="loading"
-        class="loading"
-      >
-        <el-skeleton
-          :rows="6"
-          animated
-        />
+      <div v-if="loading" class="loading">
+        <el-skeleton :rows="6" animated />
       </div>
 
       <!-- 增强条件判断 -->
-      <div
-        v-else-if="book && (book.id || book.bookId)"
-        class="book-content"
-      >
+      <div v-else-if="book && (book.id || book.bookId)" class="book-content">
         <el-row :gutter="20">
           <el-col :span="16">
             <h1 class="book-title">
               {{ book.title || '未知标题' }}
             </h1>
 
-            <el-descriptions
-              :column="2"
-              border
-            >
+            <el-descriptions :column="2" border>
               <el-descriptions-item label="作者">
                 {{ book.author || '未知' }}
               </el-descriptions-item>
@@ -120,14 +105,15 @@
               <el-descriptions-item label="出版日期">
                 {{ formatDate(book.publishDate) }}
               </el-descriptions-item>
+              
+              <!-- 分类显示 -->
               <el-descriptions-item label="分类">
-                {{ book.category || '未分类' }}
-              </el-descriptions-item>
-              <el-descriptions-item label="页数">
-                {{ book.pages || '未知' }}页
+                <el-tag type="primary">
+                  {{ categoryName }}
+                </el-tag>
               </el-descriptions-item>
 
-              <!-- 库存相关字段 - 兼容不同字段名 -->
+              <!-- 库存相关字段 -->
               <el-descriptions-item label="库存状态">
                 <el-tag :type="(book.status === 1 || book.available) ? 'success' : 'danger'">
                   {{ (book.status === 1 || book.available) ? '可借阅' : '不可借阅' }}
@@ -152,10 +138,7 @@
             </el-descriptions>
 
             <!-- 内容区域 -->
-            <div
-              v-if="book.description"
-              class="description-section"
-            >
+            <div v-if="book.description" class="description-section">
               <h3>内容简介</h3>
               <p class="content-text">
                 {{ book.description }}
@@ -178,14 +161,8 @@
               </el-button>
 
               <!-- 显示当前登录状态 -->
-              <div
-                v-if="!$store.state.user.userInfo"
-                class="login-status"
-              >
-                <el-alert
-                  type="warning"
-                  :closable="false"
-                >
+              <div v-if="!$store.state.user.userInfo" class="login-status">
+                <el-alert type="warning" :closable="false">
                   当前未登录，请先<a
                     href="/login"
                     style="color: #409EFF; text-decoration: underline;"
@@ -209,10 +186,7 @@
               </el-button>
 
               <!-- 库存信息卡片 -->
-              <el-card
-                header="库存信息"
-                style="margin-bottom: 20px;"
-              >
+              <el-card header="库存信息" style="margin-bottom: 20px;">
                 <div class="inventory-info">
                   <div class="info-item">
                     <span class="label">总副本数:</span>
@@ -267,20 +241,14 @@
         </el-row>
       </div>
 
-      <div
-        v-else
-        class="not-found"
-      >
+      <div v-else class="not-found">
         <el-result
           icon="error"
           title="图书不存在"
           sub-title="抱歉，您查找的图书不存在或已被删除"
         >
           <template #extra>
-            <el-button
-              type="primary"
-              @click="$router.push('/books')"
-            >
+            <el-button type="primary" @click="$router.push('/books')">
               返回图书列表
             </el-button>
           </template>
@@ -291,22 +259,23 @@
 </template>
 
 <script>
-import { getBookDetail, borrowBook, getBorrowStats } from '@/api/books'
+import { getBookDetail, borrowBook, getBorrowStats, getBookCategories } from '@/api/books'
 
 export default {
   name: 'BookDetail',
   data() {
     return {
       loading: true,
-      book: null, // 初始化为null
+      book: null,
+      categories: [],
       borrowStats: {
         totalBorrows: 0,
         currentBorrows: 0,
         bookId: null
       },
       borrowing: false,
-      borrowConfirmVisible: false, // 控制确认对话框显示
-      borrowDateInfo: '' // 借阅日期信息
+      borrowConfirmVisible: false,
+      borrowDateInfo: ''
     }
   },
 
@@ -315,10 +284,8 @@ export default {
     availableCopies() {
       if (!this.book) return 0
       
-      // 优先使用 availableCopies，其次是 availableStock
       const copies = this.book.availableCopies || this.book.availableStock
       
-      // 如果没有明确的可用副本字段，使用总库存减去借出数量
       if (copies === undefined || copies === null) {
         const total = this.book.totalCopies || this.book.stock || 0
         const borrowed = this.borrowStats.currentBorrows || 0
@@ -334,8 +301,30 @@ export default {
       return this.book.totalCopies || this.book.stock || 0
     },
 
+    // 获取分类名称
+    categoryName() {
+      if (!this.book) return '未分类'
+      
+      const categoryId = this.book.categoryId
+      if (categoryId) {
+        const category = this.categories.find(cat => cat.id === categoryId)
+        if (category && category.name) {
+          return category.name
+        }
+        return `分类ID: ${categoryId}`
+      }
+      
+      if (this.book.categoryName) {
+        return this.book.categoryName
+      }
+      if (this.book.category) {
+        return this.book.category
+      }
+      
+      return '未分类'
+    },
+
     canBorrow() {
-      // 多种方式获取用户信息
       const token = localStorage.getItem('token')
       const userInfoFromStorage = localStorage.getItem('userInfo')
       const userInfoFromVuex = this.$store?.state?.user?.userInfo
@@ -349,24 +338,14 @@ export default {
         }
       }
 
-      console.log('👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤👤 用户信息检查:', {
-        token: !!token,
-        userInfoFromStorage: !!userInfoFromStorage,
-        userInfoFromVuex: !!userInfoFromVuex,
-        finalUserInfo: userInfo
-      })
-
       if (!token || !userInfo || !userInfo.id) {
-        console.log('❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌❌ 用户未登录')
         return false
       }
 
-      // 检查图书状态
       const bookAvailable = this.book &&
         (this.book.status === 1 || this.book.available === true) &&
         this.availableCopies > 0
 
-      console.log('📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 图书可借状态:', bookAvailable)
       return bookAvailable
     },
     
@@ -374,25 +353,19 @@ export default {
       if (!this.book) return '加载中...'
 
       const userInfo = this.$store?.state?.user?.userInfo || {}
-      console.log('🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态 - 用户信息:', userInfo)
 
       if (!userInfo.id) {
-        console.log('🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 请先登录')
         return '请先登录'
       }
       if (!(this.book.status === 1 || this.book.available === true)) {
-        console.log('🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 不可借阅')
         return '不可借阅'
       }
       if (this.availableCopies <= 0) {
-        console.log('🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 库存不足')
         return '库存不足'
       }
       if (this.borrowing) {
-        console.log('🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 借阅中...')
         return '借阅中...'
       }
-      console.log('🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘🔘 按钮状态: 立即借阅')
       return '立即借阅'
     },
 
@@ -434,8 +407,8 @@ export default {
   },
 
   async mounted() {
-    // 确保用户信息已加载
     await this.checkUserInfo()
+    await this.loadCategories()
     await this.loadBookDetail()
     if (this.book && this.book.id) {
       await this.loadBorrowStats()
@@ -447,22 +420,26 @@ export default {
       const token = localStorage.getItem('token')
       const userInfoStr = localStorage.getItem('userInfo')
       
-      console.log('🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍🔍 检查用户状态:', {
-        token: token ? '存在' : '不存在',
-        userInfo: userInfoStr ? '存在' : '不存在'
-      })
-      
-      // 如果Vuex中没有用户信息但localStorage中有，则恢复状态
       if (token && userInfoStr && (!this.$store?.state?.user?.userInfo)) {
         try {
           const userInfo = JSON.parse(userInfoStr)
-          // 提交到Vuex
           this.$store.commit('user/SET_USER_INFO', userInfo)
           this.$store.commit('user/SET_TOKEN', token)
-          console.log('✅✅ 从localStorage恢复用户信息')
         } catch (error) {
           console.error('恢复用户信息失败:', error)
         }
+      }
+    },
+
+    // 加载分类列表
+    async loadCategories() {
+      try {
+        const response = await getBookCategories()
+        if (response.code === 200) {
+          this.categories = response.data || []
+        }
+      } catch (error) {
+        console.error('加载分类列表失败:', error)
       }
     },
 
@@ -470,21 +447,14 @@ export default {
       try {
         const bookId = this.$route.params.id
         const response = await getBookDetail(bookId)
-        console.log('📊📊📊📊📊📊📊📊 图书详情API响应:', response)
+        
         if (response.code === 200) {
-          // 确保数字字段有合理的默认值
           this.book = {
             ...response.data,
             availableCopies: Number(response.data.availableCopies) || 0,
             totalCopies: Number(response.data.totalCopies) || Number(response.data.stock) || 0,
             stock: Number(response.data.stock) || 0
           }
-          console.log('📊📊📊📊📊📊📊📊 图书详情数据 - 可用副本:', {
-            availableCopies: this.book.availableCopies,
-            availableStock: this.book.availableStock,
-            stock: this.book.stock,
-            totalCopies: this.book.totalCopies
-          })
         } else {
           this.book = null
           this.$message.error(response.message || '获取图书详情失败')
@@ -514,10 +484,7 @@ export default {
     showBorrowConfirm() {
       if (!this.canBorrow) return
       
-      // 设置借阅日期信息
       this.borrowDateInfo = `本书借阅期限为30天，请于${this.borrowEndDate}前归还`
-      
-      // 显示确认对话框
       this.borrowConfirmVisible = true
     },
     
@@ -534,7 +501,6 @@ export default {
         return
       }
 
-      // 获取用户ID
       const userId = this.currentUserId
       if (!userId) {
         this.$message.error('用户信息获取失败，请重新登录')
@@ -544,15 +510,13 @@ export default {
 
       this.borrowing = true
       try {
-        // 确保参数格式正确
         const borrowData = {
           userId: userId,
           bookId: this.book.id || this.book.bookId,
           borrowDate: new Date().toISOString(),
-          expectedReturnDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30天后
+          expectedReturnDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
         }
         
-        console.log('📖📖📖📖📖📖📖📖📖📖📖📖📖📖📖📖 借阅请求参数:', borrowData)
         const response = await borrowBook(borrowData)
         
         if (response.code === 200) {
@@ -571,14 +535,7 @@ export default {
       }
     },
 
-    // 原有的handleBorrow方法可以保留作为备用
-    async handleBorrow() {
-      // 直接调用显示确认对话框
-      this.showBorrowConfirm()
-    },
-
     handleAddToFavorites() {
-      // 实现收藏功能
       this.$message.info('收藏功能开发中')
     },
 
