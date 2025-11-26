@@ -2,13 +2,20 @@
   <div class="reader-management">
     <!-- 页面标题和操作栏 -->
     <div class="page-header">
-      <h1>读者管理</h1>
+      <div class="header-left">
+        <el-button 
+          type="text" 
+          icon="el-icon-arrow-left" 
+          @click="$router.back()"
+          class="back-button"
+        >
+          返回
+        </el-button>
+        <h1>读者管理</h1>
+      </div>
       <div class="header-actions">
         <el-button type="primary" @click="handleAddUser">
           <i class="el-icon-plus"></i> 新增读者
-        </el-button>
-        <el-button @click="handleExport">
-          <i class="el-icon-download"></i> 导出数据
         </el-button>
       </div>
     </div>
@@ -42,7 +49,11 @@
             />
           </el-form-item>
           <el-form-item label="状态" prop="status">
-            <el-select v-model="searchForm.status" placeholder="请选择状态" clearable>
+            <el-select
+              v-model="searchForm.status"
+              placeholder="请选择状态"
+              clearable
+            >
               <el-option label="启用" :value="1" />
               <el-option label="禁用" :value="0" />
             </el-select>
@@ -68,7 +79,7 @@
         stripe
       >
         <el-table-column type="index" label="序号" width="60" align="center" />
-        
+
         <el-table-column label="用户名" min-width="120">
           <template slot-scope="scope">
             <div class="user-info">
@@ -81,14 +92,17 @@
         </el-table-column>
 
         <el-table-column prop="realName" label="真实姓名" min-width="100" />
-        
+
         <el-table-column prop="phone" label="手机号" min-width="120" />
-        
+
         <el-table-column prop="email" label="邮箱" min-width="150" />
-        
+
         <el-table-column label="角色" width="100" align="center">
           <template slot-scope="scope">
-            <el-tag :type="scope.row.role === 1 ? 'danger' : 'primary'" size="small">
+            <el-tag
+              :type="scope.row.role === 1 ? 'danger' : 'primary'"
+              size="small"
+            >
               {{ scope.row.role === 1 ? '管理员' : '普通用户' }}
             </el-tag>
           </template>
@@ -121,7 +135,7 @@
             >
               编辑
             </el-button>
-            
+
             <el-button
               type="text"
               size="mini"
@@ -130,7 +144,7 @@
             >
               借阅记录
             </el-button>
-            
+
             <el-button
               type="text"
               size="mini"
@@ -139,7 +153,7 @@
             >
               重置密码
             </el-button>
-            
+
             <el-popconfirm
               title="确定删除该用户吗？"
               @confirm="handleDelete(scope.row)"
@@ -192,26 +206,46 @@
             :disabled="isEdit"
           />
         </el-form-item>
-        
+
+        <!-- 新增：密码输入字段 -->
+        <el-form-item 
+          v-if="!isEdit" 
+          label="密码" 
+          prop="password"
+          key="password"
+        >
+          <el-input
+            v-model="userForm.password"
+            type="password"
+            placeholder="请输入密码"
+            show-password
+            autocomplete="new-password"
+          />
+          <div class="password-tips">
+            <i class="el-icon-info"></i>
+            密码长度6-20位，建议包含字母、数字和特殊字符
+          </div>
+        </el-form-item>
+
         <el-form-item label="真实姓名" prop="realName">
           <el-input v-model="userForm.realName" placeholder="请输入真实姓名" />
         </el-form-item>
-        
+
         <el-form-item label="手机号" prop="phone">
           <el-input v-model="userForm.phone" placeholder="请输入手机号" />
         </el-form-item>
-        
+
         <el-form-item label="邮箱" prop="email">
           <el-input v-model="userForm.email" placeholder="请输入邮箱" />
         </el-form-item>
-        
+
         <el-form-item label="角色" prop="role">
           <el-radio-group v-model="userForm.role">
             <el-radio :label="0">普通用户</el-radio>
             <el-radio :label="1">管理员</el-radio>
           </el-radio-group>
         </el-form-item>
-        
+
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="userForm.status">
             <el-radio :label="1">启用</el-radio>
@@ -219,7 +253,7 @@
           </el-radio-group>
         </el-form-item>
       </el-form>
-      
+
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="handleSubmit" :loading="submitting">
@@ -268,11 +302,10 @@ import {
   addUser,
   updateUser,
   deleteUser,
-  resetPassword,
   lockUser,
   unlockUser,
-  checkUsernameUnique
-} from '@/api/user'
+  checkUsernameUnique,
+} from '@/api/user';
 
 export default {
   name: 'ReaderManagement',
@@ -280,11 +313,40 @@ export default {
     // 密码确认验证规则
     const validateConfirmPassword = (rule, value, callback) => {
       if (value !== this.resetForm.newPassword) {
-        callback(new Error('两次输入密码不一致'))
+        callback(new Error('两次输入密码不一致'));
       } else {
-        callback()
+        callback();
       }
-    }
+    };
+
+    // 密码强度验证
+    const validatePassword = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入密码'));
+        return;
+      }
+      
+      if (value.length < 6) {
+        callback(new Error('密码长度不能少于6位'));
+        return;
+      }
+      
+      if (value.length > 20) {
+        callback(new Error('密码长度不能超过20位'));
+        return;
+      }
+      
+      // 可选：密码强度验证
+      const hasLetter = /[a-zA-Z]/.test(value);
+      const hasNumber = /[0-9]/.test(value);
+      
+      if (!hasLetter || !hasNumber) {
+        callback(new Error('密码应包含字母和数字'));
+        return;
+      }
+      
+      callback();
+    };
 
     return {
       loading: false,
@@ -293,12 +355,12 @@ export default {
         username: '',
         realName: '',
         phone: '',
-        status: null
+        status: null,
       },
       pagination: {
         current: 1,
         size: 10,
-        total: 0
+        total: 0,
       },
       dialogVisible: false,
       resetPasswordVisible: false,
@@ -308,145 +370,170 @@ export default {
       dialogTitle: '新增用户',
       userForm: {
         username: '',
+        password: '', // 新增密码字段
         realName: '',
         phone: '',
         email: '',
         role: 0,
-        status: 1
+        status: 1,
       },
       resetForm: {
         newPassword: '',
-        confirmPassword: ''
+        confirmPassword: '',
       },
       userFormRules: {
         username: [
           { required: true, message: '请输入用户名', trigger: 'blur' },
-          { min: 3, max: 20, message: '用户名长度为3-20个字符', trigger: 'blur' }
+          {
+            min: 3,
+            max: 20,
+            message: '用户名长度为3-20个字符',
+            trigger: 'blur',
+          },
+        ],
+        password: [
+          { required: true, message: '请输入密码', trigger: 'blur' },
+          { validator: validatePassword, trigger: 'blur' },
         ],
         realName: [
-          { required: true, message: '请输入真实姓名', trigger: 'blur' }
+          { required: true, message: '请输入真实姓名', trigger: 'blur' },
         ],
         phone: [
-          { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号码', trigger: 'blur' }
+          {
+            pattern: /^1[3-9]\d{9}$/,
+            message: '请输入正确的手机号码',
+            trigger: 'blur',
+          },
         ],
         email: [
-          { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' }
-        ]
+          { type: 'email', message: '请输入正确的邮箱地址', trigger: 'blur' },
+        ],
       },
       resetFormRules: {
         newPassword: [
           { required: true, message: '请输入新密码', trigger: 'blur' },
-          { min: 6, message: '密码长度不能少于6位', trigger: 'blur' }
+          { min: 6, message: '密码长度不能少于6位', trigger: 'blur' },
         ],
         confirmPassword: [
           { required: true, message: '请确认密码', trigger: 'blur' },
-          { validator: validateConfirmPassword, trigger: 'blur' }
-        ]
-      }
-    }
+          { validator: validateConfirmPassword, trigger: 'blur' },
+        ],
+      },
+    };
   },
   mounted() {
-    this.loadUserList()
+    this.loadUserList();
   },
   methods: {
     // 加载用户列表
     async loadUserList() {
       try {
-        this.loading = true
+        this.loading = true;
         const params = {
           page: this.pagination.current,
           size: this.pagination.size,
-          ...this.searchForm
-        }
+          ...this.searchForm,
+        };
 
         // 移除空值参数
-        Object.keys(params).forEach(key => {
+        Object.keys(params).forEach((key) => {
           if (params[key] === '' || params[key] === null) {
-            delete params[key]
+            delete params[key];
           }
-        })
+        });
 
-        const response = await getUserPageByCondition(params, this.pagination.current, this.pagination.size)
-        
+        const response = await getUserPageByCondition(
+          params,
+          this.pagination.current,
+          this.pagination.size,
+        );
+
         if (response.code === 200) {
-          this.userList = response.data.records || []
-          this.pagination.total = response.data.total || 0
+          this.userList = response.data.records || [];
+          this.pagination.total = response.data.total || 0;
         } else {
-          this.$message.error(response.message || '获取用户列表失败')
+          this.$message.error(response.message || '获取用户列表失败');
         }
       } catch (error) {
-        console.error('加载用户列表失败:', error)
-        this.$message.error('加载用户列表失败')
+        console.error('加载用户列表失败:', error);
+        this.$message.error('加载用户列表失败');
       } finally {
-        this.loading = false
+        this.loading = false;
       }
     },
 
     // 搜索用户
     handleSearch() {
-      this.pagination.current = 1
-      this.loadUserList()
+      this.pagination.current = 1;
+      this.loadUserList();
     },
 
     // 重置搜索条件
     handleReset() {
-      this.$refs.searchFormRef.resetFields()
-      this.pagination.current = 1
-      this.loadUserList()
+      this.$refs.searchFormRef.resetFields();
+      this.pagination.current = 1;
+      this.loadUserList();
     },
 
     // 切换用户状态
     async handleStatusChange(user) {
       try {
-        const action = user.status === 1 ? unlockUser : lockUser
-        const response = await action(user.id)
-        
+        const action = user.status === 1 ? unlockUser : lockUser;
+        const response = await action(user.id);
+
         if (response.code === 200) {
-          this.$message.success(user.status === 1 ? '用户已启用' : '用户已禁用')
-          this.loadUserList()
+          this.$message.success(
+            user.status === 1 ? '用户已启用' : '用户已禁用',
+          );
+          this.loadUserList();
         } else {
           // 操作失败，恢复状态
-          user.status = user.status === 1 ? 0 : 1
-          this.$message.error(response.message || '操作失败')
+          user.status = user.status === 1 ? 0 : 1;
+          this.$message.error(response.message || '操作失败');
         }
       } catch (error) {
         // 操作失败，恢复状态
-        user.status = user.status === 1 ? 0 : 1
-        console.error('切换用户状态失败:', error)
-        this.$message.error('操作失败')
+        user.status = user.status === 1 ? 0 : 1;
+        console.error('切换用户状态失败:', error);
+        this.$message.error('操作失败');
       }
     },
 
     // 新增用户
     handleAddUser() {
-      this.isEdit = false
-      this.dialogTitle = '新增用户'
-      this.dialogVisible = true
+      this.isEdit = false;
+      this.dialogTitle = '新增用户';
+      this.dialogVisible = true;
+      // 清空表单
+      this.$nextTick(() => {
+        this.userForm.password = ''; // 清空密码字段
+      });
     },
 
     // 编辑用户
     handleEdit(user) {
-      this.isEdit = true
-      this.dialogTitle = '编辑用户'
-      this.currentUserId = user.id
-      this.userForm = { ...user }
-      this.dialogVisible = true
+      this.isEdit = true;
+      this.dialogTitle = '编辑用户';
+      this.currentUserId = user.id;
+      this.userForm = { ...user };
+      this.userForm.password = ''; // 编辑时不显示密码
+      this.dialogVisible = true;
     },
 
     // 删除用户
     async handleDelete(user) {
       try {
-        const response = await deleteUser(user.id)
-        
+        const response = await deleteUser(user.id);
+
         if (response.code === 200) {
-          this.$message.success('删除用户成功')
-          this.loadUserList()
+          this.$message.success('删除用户成功');
+          this.loadUserList();
         } else {
-          this.$message.error(response.message || '删除用户失败')
+          this.$message.error(response.message || '删除用户失败');
         }
       } catch (error) {
-        console.error('删除用户失败:', error)
-        this.$message.error('删除用户失败')
+        console.error('删除用户失败:', error);
+        this.$message.error('删除用户失败');
       }
     },
 
@@ -454,123 +541,142 @@ export default {
     handleViewBorrow(user) {
       this.$router.push({
         path: '/borrow-management',
-        query: { userId: user.id }
-      })
+        query: {
+          userId: user.id,
+          userName: user.realName || user.username,
+        },
+      });
     },
 
     // 重置密码
     handleResetPassword(user) {
-      this.currentUserId = user.id
-      this.resetPasswordVisible = true
+      this.currentUserId = user.id;
+      this.resetPasswordVisible = true;
       this.$nextTick(() => {
-        this.$refs.resetFormRef.resetFields()
-      })
+        this.$refs.resetFormRef.resetFields();
+      });
     },
 
     // 提交用户表单
     async handleSubmit() {
       try {
-        await this.$refs.userFormRef.validate()
-        this.submitting = true
+        await this.$refs.userFormRef.validate();
+        this.submitting = true;
 
         // 检查用户名唯一性（新增时）
         if (!this.isEdit) {
-          const uniqueResponse = await checkUsernameUnique(this.userForm.username)
-          if (!uniqueResponse.data) {
-            this.$message.error('用户名已存在')
-            return
+          const uniqueResponse = await checkUsernameUnique(
+            this.userForm.username,
+          );
+          if (uniqueResponse.code === 200 && !uniqueResponse.data) {
+            this.$message.error('用户名已存在');
+            return;
           }
         }
 
-        const api = this.isEdit ? updateUser : addUser
-        const userData = this.isEdit 
-          ? { ...this.userForm, id: this.currentUserId }
-          : this.userForm
+        const api = this.isEdit ? updateUser : addUser;
 
-        const response = await api(userData)
-        
+        // 构建用户数据
+        const userData = { ...this.userForm };
+
+        if (this.isEdit) {
+          userData.id = this.currentUserId;
+          // 编辑时，如果没有修改密码，则不传递密码字段
+          if (!userData.password) {
+            delete userData.password;
+          }
+        }
+
+        const response = await api(userData);
+
         if (response.code === 200) {
-          this.$message.success(this.isEdit ? '更新用户成功' : '新增用户成功')
-          this.dialogVisible = false
-          this.loadUserList()
+          this.$message.success(this.isEdit ? '更新用户成功' : '新增用户成功');
+          this.dialogVisible = false;
+          this.loadUserList();
         } else {
-          this.$message.error(response.message || '操作失败')
+          this.$message.error(response.message || '操作失败');
         }
       } catch (error) {
         if (error instanceof Error) {
-          this.$message.error('表单验证失败')
+          this.$message.error('表单验证失败');
         } else {
-          console.error('提交用户信息失败:', error)
-          this.$message.error('操作失败')
+          console.error('提交用户信息失败:', error);
+          this.$message.error('操作失败');
         }
       } finally {
-        this.submitting = false
+        this.submitting = false;
       }
     },
 
     // 提交重置密码
     async handleResetPasswordSubmit() {
       try {
-        await this.$refs.resetFormRef.validate()
-        
-        const response = await resetPassword(this.currentUserId, this.resetForm.newPassword)
-        
+        await this.$refs.resetFormRef.validate();
+
+        const userData = {
+          id: this.currentUserId,
+          password: this.resetForm.newPassword,
+        };
+
+        const response = await updateUser(userData);
+
         if (response.code === 200) {
-          this.$message.success('重置密码成功')
-          this.resetPasswordVisible = false
-          this.loadUserList()
+          this.$message.success('重置密码成功');
+          this.resetPasswordVisible = false;
+          this.loadUserList();
         } else {
-          this.$message.error(response.message || '重置密码失败')
+          this.$message.error(response.message || '重置密码失败');
         }
       } catch (error) {
         if (error instanceof Error) {
-          this.$message.error('表单验证失败')
+          this.$message.error('表单验证失败');
         } else {
-          console.error('重置密码失败:', error)
-          this.$message.error('重置密码失败')
+          console.error('重置密码失败:', error);
+          this.$message.error('重置密码失败');
         }
       }
     },
 
     // 导出数据
     handleExport() {
-      this.$message.info('导出功能开发中')
+      this.$message.info('导出功能开发中');
     },
 
     // 分页大小改变
     handleSizeChange(size) {
-      this.pagination.size = size
-      this.pagination.current = 1
-      this.loadUserList()
+      this.pagination.size = size;
+      this.pagination.current = 1;
+      this.loadUserList();
     },
 
     // 当前页改变
     handleCurrentChange(current) {
-      this.pagination.current = current
-      this.loadUserList()
+      this.pagination.current = current;
+      this.loadUserList();
     },
 
     // 对话框关闭
     handleDialogClose() {
-      this.$refs.userFormRef.resetFields()
-      this.currentUserId = null
+      this.$refs.userFormRef.resetFields();
+      this.currentUserId = null;
       this.userForm = {
         username: '',
+        password: '', // 清空密码
         realName: '',
         phone: '',
         email: '',
         role: 0,
-        status: 1
-      }
+        status: 1,
+      };
     },
 
     // 格式化日期
     formatDate(date) {
-      if (!date) return '-'
-      return new Date(date).toLocaleString('zh-CN')
-    }
-  }
-}
+      if (!date) return '-';
+      return new Date(date).toLocaleString('zh-CN');
+    },
+  },
+};
 </script>
 
 <style scoped>
@@ -583,6 +689,17 @@ export default {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.back-button {
+  padding: 0;
+  color: #606266;
 }
 
 .page-header h1 {
@@ -619,16 +736,30 @@ export default {
   text-align: right;
 }
 
+/* 密码提示样式 */
+.password-tips {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.password-tips .el-icon-info {
+  color: #409eff;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .search-form {
     flex-direction: column;
   }
-  
+
   .header-actions {
     margin-top: 10px;
   }
-  
+
   .page-header {
     flex-direction: column;
     align-items: flex-start;

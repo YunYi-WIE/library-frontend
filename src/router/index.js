@@ -61,6 +61,16 @@ const routes = [
     },
   },
   {
+    path: '/books/manage',
+    name: 'BookManage',
+    component: () => import('@/views/books/BookManage.vue'),
+    meta: {
+      title: '图书管理',
+      requiresAuth: true,
+      requiresAdmin: true,
+    },
+  },
+  {
     path: '/books/:id',
     name: 'BookDetail',
     component: () => import('@/views/books/BookDetail.vue'),

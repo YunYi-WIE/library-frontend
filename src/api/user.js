@@ -146,13 +146,16 @@ export function logout() {
   })
 }
 
-// 检查用户名是否唯一
+// 检查用户名唯一性
 export function checkUsernameUnique(username, excludeId = null) {
   return request({
     url: '/api/user/checkUsername',
     method: 'get',
-    params: { username, excludeId }
-  })
+    params: {
+      username,
+      excludeId
+    }
+  });
 }
 
 // 获取用户统计信息

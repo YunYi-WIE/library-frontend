@@ -87,31 +87,39 @@
             {{ scope.row.bookTitle || '未知图书' }}
           </template>
         </el-table-column>
-        
+
         <el-table-column prop="author" label="作者" width="120">
           <template slot-scope="scope">
             {{ scope.row.author || '未知作者' }}
           </template>
         </el-table-column>
-        
+
         <el-table-column prop="borrowDate" label="借阅日期" width="120">
           <template slot-scope="scope">
             {{ formatDate(scope.row.borrowDate) }}
           </template>
         </el-table-column>
-        
+
         <el-table-column prop="returnDate" label="应还日期" width="120">
           <template slot-scope="scope">
             {{ formatDate(scope.row.returnDate) }}
           </template>
         </el-table-column>
-        
-        <el-table-column prop="actualReturnDate" label="实际归还日期" width="120">
+
+        <el-table-column
+          prop="actualReturnDate"
+          label="实际归还日期"
+          width="120"
+        >
           <template slot-scope="scope">
-            {{ scope.row.actualReturnDate ? formatDate(scope.row.actualReturnDate) : '-' }}
+            {{
+              scope.row.actualReturnDate
+                ? formatDate(scope.row.actualReturnDate)
+                : '-'
+            }}
           </template>
         </el-table-column>
-        
+
         <el-table-column prop="status" label="状态" width="100">
           <template slot-scope="scope">
             <el-tag :type="getStatusType(scope.row.status)" size="small">
@@ -119,7 +127,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        
+
         <el-table-column label="操作" width="150" fixed="right">
           <template slot-scope="scope">
             <el-button
@@ -138,7 +146,10 @@
             >
               续借
             </el-button>
-            <span v-if="scope.row.status === 1" style="color: #909399; font-size: 12px;">
+            <span
+              v-if="scope.row.status === 1"
+              style="color: #909399; font-size: 12px"
+            >
               无操作
             </span>
           </template>
@@ -193,10 +204,18 @@ export default {
     currentUserId() {
       const userInfo = this.localUserInfo || this.$store.state.user.userInfo;
       return userInfo ? userInfo.id : null;
-    }
+    },
   },
   async mounted() {
     await this.loadUserInfo();
+
+    // 检查是否有查询参数（从读者管理页面跳转过来）
+    const query = this.$route.query;
+    if (query.userName) {
+      this.searchForm.userName = query.userName;
+      console.log('从读者管理页面跳转，自动设置借阅人:', query.userName);
+    }
+
     await this.loadBorrowRecords();
   },
   methods: {
@@ -208,13 +227,13 @@ export default {
           console.log('从本地存储加载用户信息:', this.localUserInfo);
           return;
         }
-        
+
         if (this.$store.state.user.userInfo) {
           this.localUserInfo = this.$store.state.user.userInfo;
           console.log('从Vuex加载用户信息:', this.localUserInfo);
           return;
         }
-        
+
         console.warn('无法获取用户信息');
       } catch (error) {
         console.error('加载用户信息失败:', error);
@@ -234,12 +253,12 @@ export default {
         if (this.searchForm.bookTitle) {
           params.bookTitle = this.searchForm.bookTitle;
         }
-        
+
         // 管理员可以按用户名搜索，普通用户只能看到自己的数据
         if (this.isAdmin && this.searchForm.userName) {
           params.userName = this.searchForm.userName; // 改为 userName
         }
-        
+
         if (this.searchForm.status !== '') {
           params.status = this.searchForm.status;
         }
@@ -265,12 +284,12 @@ export default {
           this.borrowRecords = response.data.records || [];
           this.pagination.total = response.data.total || 0;
           console.log('获取借阅记录成功:', this.borrowRecords.length, '条');
-          
+
           // 调试：打印第一条记录查看数据结构
           if (this.borrowRecords.length > 0) {
             console.log('第一条记录数据:', this.borrowRecords[0]);
           }
-          
+
           // 安全验证：确保普通用户只能看到自己的数据
           if (!this.isAdmin) {
             this.validateUserDataAccess();
@@ -290,15 +309,15 @@ export default {
     validateUserDataAccess() {
       const currentUserId = this.currentUserId;
       if (!currentUserId) return;
-      
-      const invalidRecords = this.borrowRecords.filter(record => 
-        record.userId && record.userId !== currentUserId
+
+      const invalidRecords = this.borrowRecords.filter(
+        (record) => record.userId && record.userId !== currentUserId,
       );
-      
+
       if (invalidRecords.length > 0) {
         console.warn('发现不属于当前用户的记录，已过滤');
-        this.borrowRecords = this.borrowRecords.filter(record => 
-          record.userId && record.userId === currentUserId
+        this.borrowRecords = this.borrowRecords.filter(
+          (record) => record.userId && record.userId === currentUserId,
         );
         this.pagination.total = this.borrowRecords.length;
       }

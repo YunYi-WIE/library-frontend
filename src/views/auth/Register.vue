@@ -2,36 +2,18 @@
   <div class="register-container">
     <el-card class="register-card">
       <h2>用户注册</h2>
-      <el-form
-        ref="form"
-        :model="form"
-        :rules="rules"
-      >
+      <el-form ref="form" :model="form" :rules="rules">
         <el-form-item prop="username">
-          <el-input
-            v-model="form.username"
-            placeholder="用户名"
-          />
+          <el-input v-model="form.username" placeholder="用户名"/>
         </el-form-item>
         <el-form-item prop="password">
-          <el-input
-            v-model="form.password"
-            type="password"
-            placeholder="密码"
-          />
+          <el-input v-model="form.password" type="password" placeholder="密码"/>
         </el-form-item>
         <el-form-item prop="confirmPassword">
-          <el-input
-            v-model="form.confirmPassword"
-            type="password"
-            placeholder="确认密码"
-          />
+          <el-input v-model="form.confirmPassword" type="password" placeholder="确认密码"/>
         </el-form-item>
         <el-form-item>
-          <el-button
-            type="primary"
-            @click="handleRegister"
-          >
+          <el-button type="primary" @click="handleRegister">
             注册
           </el-button>
           <el-button @click="$router.push('/login')">
