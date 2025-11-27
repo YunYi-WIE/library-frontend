@@ -272,12 +272,8 @@
 </template>
 
 <script>
-import {
-  getBookList,
-  updateBook,
-  deleteBook,
-  getBookCategories,
-} from '@/api/books';
+import request from '@/utils/request';
+import { updateBook, deleteBook, getBookCategories } from '@/api/books';
 
 export default {
   name: 'BookManage',
@@ -378,32 +374,45 @@ export default {
           size: this.pagination.limit,
         };
 
+        // 构建搜索参数
         if (this.searchForm.keyword) {
           params.keyword = this.searchForm.keyword;
         }
         if (this.searchForm.category) {
-          params.categoryId = this.searchForm.category;
+          params.categoryId = this.searchForm.category; // 使用分类ID
         }
         if (this.searchForm.status !== '') {
           params.status = this.searchForm.status;
         }
 
-        const response = await getBookList(params);
+        console.log('📤 发送搜索参数:', params);
+
+        // 使用高级搜索接口，它支持分类ID
+        const response = await request.get('/api/books/search/advanced', {
+          params,
+        });
+
         if (response.code === 200) {
           const pageData = response.data;
           if (pageData && pageData.records) {
             this.bookList = pageData.records;
             this.pagination.total = pageData.total || 0;
+            this.$message.success(`找到 ${this.pagination.total} 条记录`);
           } else {
             this.bookList = [];
             this.pagination.total = 0;
+            this.$message.info('没有找到符合条件的图书');
           }
         } else {
           this.$message.error(response.message || '获取图书列表失败');
+          this.bookList = [];
+          this.pagination.total = 0;
         }
       } catch (error) {
-        console.error('加载图书失败:', error);
-        this.$message.error('加载图书失败');
+        console.error('❌ 加载图书失败:', error);
+        this.$message.error('加载图书失败，请检查网络连接');
+        this.bookList = [];
+        this.pagination.total = 0;
       } finally {
         this.loading = false;
       }
@@ -544,9 +553,16 @@ export default {
 
     async handleDelete(book) {
       try {
-        await this.$confirm(`确定要删除《${book.title}》吗？`, '提示', {
-          type: 'warning',
-        });
+        await this.$confirm(
+          `确定要删除图书《${book.title}》吗？<br><small style="color: #f56c6c">如果该图书存在借阅记录，删除操作将会失败。</small>`,
+          '确认删除',
+          {
+            type: 'warning',
+            confirmButtonText: '确定删除',
+            cancelButtonText: '取消',
+            dangerouslyUseHTMLString: true,
+          },
+        );
 
         const response = await deleteBook(book.id);
         if (response.code === 200) {
@@ -557,7 +573,13 @@ export default {
         }
       } catch (error) {
         if (error !== 'cancel') {
-          this.$message.error('删除失败');
+          // console.error('删除失败:', error);
+          // 根据错误信息提供更友好的提示
+          if (error.message && error.message.includes('借阅记录')) {
+            // this.$message.warning('删除失败：' + error.message);
+          } else {
+            this.$message.error('删除失败');
+          }
         }
       }
     },

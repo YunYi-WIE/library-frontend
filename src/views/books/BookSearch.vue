@@ -245,10 +245,10 @@ export default {
           size: this.pagination.pageSize,
         };
 
-        // 添加搜索条件
-        if (this.searchForm.title) params.title = this.searchForm.title;
+        // 修改参数映射，匹配后端接口期望的参数名
+        if (this.searchForm.title) params.keyword = this.searchForm.title;
         if (this.searchForm.author) params.author = this.searchForm.author;
-        if (this.searchForm.isbn) params.isbn = this.searchForm.isbn;
+        if (this.searchForm.isbn) params.keyword = this.searchForm.isbn; // ISBN也映射到keyword
         if (this.searchForm.category)
           params.category = this.searchForm.category;
         if (this.searchForm.publisher)
@@ -262,7 +262,7 @@ export default {
           params.status = validatedStatus;
         }
 
-        console.log('验证后的参数:', params);
+        console.log('修改后的请求参数:', params);
 
         const res = await request.get('/api/books/page', { params });
 
@@ -272,7 +272,6 @@ export default {
             this.bookList = pageData.records;
             this.total = pageData.total || 0;
 
-            // 显示搜索结果的提示信息
             if (this.bookList.length === 0) {
               this.$message.info('没有找到符合条件的图书');
             } else {

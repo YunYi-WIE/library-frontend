@@ -169,23 +169,6 @@
 
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="封面图片">
-                <el-upload
-                  class="avatar-uploader"
-                  action="#"
-                  :show-file-list="false"
-                  :before-upload="beforeAvatarUpload"
-                  :http-request="handleAvatarUpload"
-                >
-                  <div
-                    v-if="detailForm.coverImage"
-                    class="avatar-preview"
-                  ></div>
-                  <i v-else class="el-icon-plus avatar-uploader-icon"></i>
-                </el-upload>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
               <el-form-item label="页数" prop="pages">
                 <el-input-number
                   v-model="detailForm.pages"
@@ -196,9 +179,6 @@
                 />
               </el-form-item>
             </el-col>
-          </el-row>
-
-          <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="语言" prop="language">
                 <el-select
@@ -213,6 +193,9 @@
                 </el-select>
               </el-form-item>
             </el-col>
+          </el-row>
+
+          <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="装帧格式" prop="format">
                 <el-select
@@ -350,7 +333,6 @@ export default {
       },
       
       detailForm: {
-        coverImage: '',
         pages: null,
         language: '中文',
         format: '平装',
@@ -457,35 +439,6 @@ export default {
           this.$message.warning('ISBN号格式不正确，应为10位或13位')
         }
       }
-    },
-
-    // 图片上传前验证
-    beforeAvatarUpload(file) {
-      const isJPG = file.type === 'image/jpeg' || file.type === 'image/png'
-      const isLt2M = file.size / 1024 / 1024 < 2
-
-      if (!isJPG) {
-        this.$message.error('上传图片只能是 JPG/PNG 格式!')
-        return false
-      }
-      if (!isLt2M) {
-        this.$message.error('上传图片大小不能超过 2MB!')
-        return false
-      }
-      return isJPG && isLt2M
-    },
-
-    // 处理图片上传
-    handleAvatarUpload(options) {
-      const reader = new FileReader()
-      reader.onload = () => {
-        this.detailForm.coverImage = reader.result
-        this.$message.success('图片上传成功')
-      }
-      reader.onerror = () => {
-        this.$message.error('图片上传失败')
-      }
-      reader.readAsDataURL(options.file)
     },
 
     // 修复日期格式问题 - 多种格式尝试
@@ -634,7 +587,6 @@ export default {
         // 准备详情数据
         const detailData = {
           bookId: this.bookId,
-          coverImage: this.detailForm.coverImage || '',
           pages: Number(this.detailForm.pages) || 0,
           language: this.detailForm.language || '中文',
           format: this.detailForm.format || '平装',
@@ -697,7 +649,6 @@ export default {
       this.bookId = null
       this.resetBasicForm()
       this.detailForm = {
-        coverImage: '',
         pages: null,
         language: '中文',
         format: '平装',
@@ -764,44 +715,6 @@ export default {
   padding: 20px;
 }
 
-.avatar-uploader {
-  border: 1px dashed #d9d9d9;
-  border-radius: 6px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  width: 178px;
-  height: 178px;
-}
-
-.avatar-uploader:hover {
-  border-color: #409eff;
-}
-
-.avatar-uploader-icon {
-  font-size: 28px;
-  color: #8c939d;
-  width: 178px;
-  height: 178px;
-  line-height: 178px;
-  text-align: center;
-}
-
-.avatar {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-.avatar-preview {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .el-divider {
   margin: 30px 0 20px 0;
 }
@@ -829,17 +742,6 @@ export default {
 
   .book-form {
     padding: 10px;
-  }
-
-  .avatar-uploader {
-    width: 120px;
-    height: 120px;
-  }
-
-  .avatar-uploader-icon {
-    width: 120px;
-    height: 120px;
-    line-height: 120px;
   }
 }
 </style>
