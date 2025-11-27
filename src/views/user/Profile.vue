@@ -368,8 +368,6 @@ export default {
           email: this.tempUserInfo.email || '',
           role: this.tempUserInfo.role || 0,
           status: this.tempUserInfo.status || 1,
-          // 注意：密码字段我们不修改，使用现有密码
-          password: this.tempUserInfo.password || ''
         };
 
         console.log('提交的更新数据:', updateData);

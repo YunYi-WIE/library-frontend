@@ -268,7 +268,7 @@ export default {
           if (userData.user) {
             localStorage.setItem('userInfo', JSON.stringify(userData.user));
             console.log('用户信息已保存:', userData.user);
-            
+
             // 同步到Vuex store
             if (this.$store) {
               try {
@@ -285,7 +285,7 @@ export default {
 
           const redirect = this.$route.query.redirect || '/';
           console.log('跳转到:', redirect);
-          
+
           // 添加延迟确保状态同步完成
           setTimeout(() => {
             this.$router.push(redirect);
@@ -315,30 +315,51 @@ export default {
 
         this.registerLoading = true;
 
-        // 注册后自动登录
+        console.log('🚀 发起注册请求:', this.registerForm);
         const response = await register(this.registerForm);
+        console.log('✅ 注册响应:', response);
 
-        if (response.data && response.data.code === 200) {
-          const userData = response.data.data;
-
-          localStorage.setItem('token', userData.token);
-          localStorage.setItem('userInfo', JSON.stringify(userData.user));
-
-          this.$message.success('注册并登录成功！');
+        // 适配后端响应格式
+        if (response && (response.code === 200 || response.success)) {
+          this.$message.success(response.message || '注册成功！');
           this.showRegister = false;
           this.resetRegisterForm();
 
-          const redirect = this.$route.query.redirect || '/';
-          this.$router.push(redirect);
+          // 注册成功后跳转到登录页面
+          this.redirectToLogin();
         } else {
-          this.$message.error(response.data?.message || '注册失败');
+          this.$message.error(response?.message || '注册失败');
         }
       } catch (error) {
-        console.error('注册失败:', error);
-        this.$message.error('注册失败');
+        console.error('❌ 注册失败:', error);
+        // 更详细的错误信息
+        if (error.response && error.response.data) {
+          this.$message.error(error.response.data.message || '注册失败');
+        } else if (error.message) {
+          this.$message.error(error.message);
+        } else {
+          this.$message.error('注册失败，请检查网络连接');
+        }
       } finally {
         this.registerLoading = false;
       }
+    },
+
+    // 跳转到登录页面
+    redirectToLogin() {
+
+      // 清空当前登录表单
+      this.loginForm.username = '';
+      this.loginForm.password = '';
+
+      // 可选：将注册的用户名填充到登录表单，方便用户登录
+      this.loginForm.username = this.registerForm.username;
+
+      // 关闭注册对话框后，让用户直接在登录页面操作
+      console.log('注册成功，请用户登录');
+
+      // 如果需要跳转到登录页，可以取消注释下面的代码
+      // this.$router.push('/login');
     },
 
     handleCloseRegister() {
